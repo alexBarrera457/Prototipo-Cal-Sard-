@@ -1770,14 +1770,19 @@
   background: #1eb855;
 }
 
+@media (max-width: 1240px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 400px);
+    gap: 40px;
+  }
+  .account-copy h1 {
+    font-size: clamp(40px, 5.6vw, 68px);
+  }
+}
 @media (max-width: 900px) {
   .account-page {
     padding-right: 6vw;
     padding-left: 6vw;
-  }
-  .account-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(330px, 430px);
-    gap: 40px;
   }
 }
 @media (max-width: 760px) {

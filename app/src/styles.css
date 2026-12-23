@@ -24,6 +24,10 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
 :root {
   --luxury-ink: #17120d;
   --luxury-ivory: #f8f4f0;

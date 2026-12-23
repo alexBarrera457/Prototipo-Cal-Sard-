@@ -183,6 +183,9 @@
   border-bottom: 1px solid #dfd8cc;
   white-space: nowrap;
 }
+.orders-table th {
+  text-align: left;
+}
 .orders-table td,
 .modal-items-table td {
   padding: 0.8rem 1rem;
@@ -209,11 +212,16 @@
   color: #9e3a24;
   text-decoration: underline;
 }
-.td-date,
 .customer-info {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+}
+.td-date span {
+  display: block;
+}
+.td-date .date-time {
+  margin-top: 0.15rem;
 }
 .date-main,
 .customer-name,
@@ -619,6 +627,13 @@
     transform: translateY(0);
   }
 }
+/* La tabla ya se desplaza en horizontal: da sitio a los botones para no apilarlos. */
+@media (max-width: 1240px) {
+  .action-buttons-group {
+    min-width: 380px;
+  }
+}
+
 @media (max-width: 768px) {
   .orders-header,
   .orders-toolbar {
