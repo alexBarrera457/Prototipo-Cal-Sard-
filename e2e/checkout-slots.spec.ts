@@ -1,5 +1,14 @@
 import { test, expect } from '@playwright/test';
 
+/** Próximo día de la semana (0 = domingo) con al menos una semana de margen, en formato YYYY-MM-DD. */
+function upcomingDate(weekday: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + 7 + ((weekday - date.getDay() + 7) % 7));
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -21,6 +30,9 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
   test('muestra el selector de franjas horarias y bloquea la selección de domingos en el obrador', async ({
     page,
   }) => {
+    const sunday = upcomingDate(0);
+    const tuesday = upcomingDate(2);
+
     // 1. Verificar presencia de la sección de franjas y aviso de preparación
     const slotsSection = page.locator('#checkout-slots-section');
     await expect(slotsSection).toBeVisible();
@@ -31,9 +43,9 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
     await page.fill('input[name="email"]', 'gaudi@sagradafamilia.cat');
     await page.fill('input[name="phone"]', '612 34 56 78');
 
-    // 3. Probar selección de un domingo (2026-10-18)
+    // 3. Probar selección de un domingo
     const dateInput = page.locator('#checkout-slot-date');
-    await dateInput.fill('2026-10-18');
+    await dateInput.fill(sunday);
 
     // Intentar avanzar a la vista previa
     await page.click('.checkout-submit:has-text("PREPARAR VISTA PREVIA")');
@@ -44,8 +56,8 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
     await expect(dateError).toContainText(/domingos|diumenges/i);
     await expect(page.locator('.order-preview')).not.toBeVisible();
 
-    // 4. Seleccionar un día hábil (Martes 2026-10-20)
-    await dateInput.fill('2026-10-20');
+    // 4. Seleccionar un día hábil (martes)
+    await dateInput.fill(tuesday);
 
     // 5. Seleccionar la franja horaria de tarde (17:00 - 19:00)
     const afternoonChip = page.locator('#slot-chip-afternoon');
@@ -60,7 +72,7 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
     // Verificar franja concertada en la vista previa
     const previewSlot = page.locator('#preview-slot-box');
     await expect(previewSlot).toBeVisible();
-    await expect(previewSlot).toContainText('2026-10-20');
+    await expect(previewSlot).toContainText(tuesday);
     await expect(previewSlot).toContainText('17:00 - 19:00');
 
     // 7. Confirmar pedido
@@ -70,7 +82,7 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
     // Verificar cita concertada en la pantalla final de confirmación
     const confirmSlot = page.locator('#confirmation-slot-box');
     await expect(confirmSlot).toBeVisible();
-    await expect(confirmSlot).toContainText('2026-10-20');
+    await expect(confirmSlot).toContainText(tuesday);
     await expect(confirmSlot).toContainText('17:00 - 19:00');
   });
 

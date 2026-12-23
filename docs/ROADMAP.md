@@ -4,10 +4,8 @@ Documento de referencia para el plan de trabajo, backlog de issues en GitHub y e
 
 ---
 
-## 📌 ID de Conversación y Persistencia
+## 📌 Repositorio
 
-- **Conversation ID en Antigravity**: `f560be43-1f54-43c3-850e-16b1aef2ddd1`
-- **Ubicación de logs y transcripción**: `C:\Users\salex\.gemini\antigravity-cli\brain\f560be43-1f54-43c3-850e-16b1aef2ddd1\`
 - **Repositorio GitHub**: [alexBarrera457/Prototipo-Cal-Sard-](https://github.com/alexBarrera457/Prototipo-Cal-Sard-)
 
 ---

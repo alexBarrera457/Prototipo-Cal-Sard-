@@ -1,6 +1,6 @@
 # Cal Sardà - Directrices Operativas para Agentes y Desarrolladores
 
-Guía de desarrollo, contexto operativo y estándares de ingeniería para el repositorio de **Cal Sardà** (comercio tradicional y charcutería gourmet fundado en 1930 en Sant Quintí de Mediona).
+Guía de desarrollo, contexto operativo y estándares de ingeniería para el repositorio de **Cal Sardà** (comercio tradicional y charcutería gourmet fundado en 1930 en Barcelona).
 
 ## Context Pointers (Fuentes de Verdad)
 

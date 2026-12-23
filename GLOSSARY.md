@@ -1,6 +1,6 @@
 # Cal Sardà - Glosario de Dominio
 
-Vocabulario canónico del dominio comercial, gastronómico y operativo de Cal Sardà (comercio tradicional y charcutería gourmet fundado en 1930 en Sant Quintí de Mediona).
+Vocabulario canónico del dominio comercial, gastronómico y operativo de Cal Sardà (comercio tradicional y charcutería gourmet fundado en 1930 en Barcelona).
 
 ## Lenguaje de Dominio
 

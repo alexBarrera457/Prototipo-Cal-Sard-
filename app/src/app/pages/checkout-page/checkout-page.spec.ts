@@ -5,6 +5,15 @@ import { CheckoutPage } from './checkout-page';
 import { CART_STORAGE_ADAPTER, CartService, InMemoryCartAdapter } from '../../services/cart';
 import { AuthService } from '../../services/auth';
 
+/** Próximo día de la semana (0 = domingo) con al menos una semana de margen, en formato YYYY-MM-DD. */
+function upcomingDate(weekday: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + 7 + ((weekday - date.getDay() + 7) % 7));
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 describe('CheckoutPage', () => {
   let component: CheckoutPage;
   let fixture: ComponentFixture<CheckoutPage>;
@@ -589,6 +598,9 @@ describe('CheckoutPage', () => {
   });
 
   it('validates date and time slot selection and records scheduled slot in order (#65)', async () => {
+    const sunday = upcomingDate(0);
+    const tuesday = upcomingDate(2);
+
     // 1. Initial state has default slot date and time slot
     expect(component.selectedSlotDate).toBeTruthy();
     expect(component.selectedTimeSlot).toBeTruthy();
@@ -603,19 +615,19 @@ describe('CheckoutPage', () => {
     component.validate();
     expect(component.errors().slotDate).toBeTruthy();
 
-    // 4. Validation: Sunday closure (2026-10-18 is a Sunday)
-    component.selectedSlotDate = '2026-10-18';
+    // 4. Validation: Sunday closure
+    component.selectedSlotDate = sunday;
     component.validate();
     expect(component.errors().slotDate).toContain('domingo');
 
     // 5. Validation: empty time slot
-    component.selectedSlotDate = '2026-10-20'; // Tuesday
+    component.selectedSlotDate = tuesday;
     component.selectedTimeSlot = '';
     component.validate();
     expect(component.errors().slotTime).toBeTruthy();
 
     // 6. Complete customer details and confirm order
-    component.selectedSlotDate = '2026-10-20';
+    component.selectedSlotDate = tuesday;
     component.selectedTimeSlot = '12:00 - 14:00';
 
     component.customer = {
@@ -638,7 +650,7 @@ describe('CheckoutPage', () => {
 
     const order = component.confirmedOrder();
     expect(order).toBeTruthy();
-    expect(order?.scheduledDate).toBe('2026-10-20');
+    expect(order?.scheduledDate).toBe(tuesday);
     expect(order?.scheduledTimeSlot).toBe('12:00 - 14:00');
   });
 
