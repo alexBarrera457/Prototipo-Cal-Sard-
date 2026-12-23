@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { AFTERNOON_HOURS, MORNING_HOURS, STORE_PHONE } from './opening-hours';
 
 export interface FiscalSettings {
   legalName: string;
@@ -47,13 +48,13 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     address: 'Carrer de la Marina, 237',
     postalCode: '08013',
     city: 'Barcelona',
-    phone: '+34 93 245 67 89',
+    phone: `+34 ${STORE_PHONE}`,
     email: 'obrador@calsarda.com',
   },
   hours: {
-    morningHours: '09:00 - 14:00',
-    afternoonHours: '17:00 - 20:30',
-    workingDays: 'Lunes a Sábado',
+    morningHours: `${MORNING_HOURS.opens} - ${MORNING_HOURS.closes}`,
+    afternoonHours: `${AFTERNOON_HOURS.opens} - ${AFTERNOON_HOURS.closes}`,
+    workingDays: 'Lunes a viernes. Sábados, solo mañana',
     prepTimeHours: 24,
   },
   logistics: {

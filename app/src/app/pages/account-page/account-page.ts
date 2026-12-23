@@ -13,6 +13,7 @@ import {
   type NotificationChannelPreference,
 } from '../../services/auth';
 import { I18nService } from '../../services/i18n';
+import { getStoreDay } from '../../services/opening-hours';
 import { OrdersService, type Order, type OrderStatus } from '../../services/orders';
 import { CartService } from '../../services/cart';
 import { InvoicingService } from '../../services/invoicing';
@@ -752,7 +753,9 @@ export class AccountPage implements OnInit {
   }
 
   getStoreTodayHours(): { open: boolean; hours: string; dayName: string } {
-    const day = new Date().getDay();
+    const today = new Date();
+    const day = today.getDay();
+    const storeDay = getStoreDay(today);
     const isCa = this.i18n.currentLang() === 'ca';
     const dayNamesEs = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const dayNamesCa = [
@@ -766,25 +769,13 @@ export class AccountPage implements OnInit {
     ];
     const dayName = isCa ? dayNamesCa[day] : dayNamesEs[day];
 
-    if (day === 0) {
-      return {
-        open: false,
-        hours: isCa ? 'Tancat (descans setmanal)' : 'Cerrado (descanso semanal)',
-        dayName,
-      };
+    if (!storeDay.open) {
+      const reason = isCa
+        ? (storeDay.holiday?.ca ?? 'descans setmanal')
+        : (storeDay.holiday?.es ?? 'descanso semanal');
+      return { open: false, hours: `${isCa ? 'Tancat' : 'Cerrado'} (${reason})`, dayName };
     }
-    if (day === 6) {
-      return {
-        open: true,
-        hours: '08:30 - 14:30',
-        dayName,
-      };
-    }
-    return {
-      open: true,
-      hours: '08:30 - 14:00 · 17:00 - 20:30',
-      dayName,
-    };
+    return { open: true, hours: storeDay.hours, dayName };
   }
 
   async copyPickupCode(code: string): Promise<void> {

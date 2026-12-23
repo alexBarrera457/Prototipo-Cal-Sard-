@@ -17,6 +17,7 @@ import { OrdersService, type Order } from '../../services/orders';
 import { PaymentsService } from '../../services/payments';
 import { ProductsService, type StoreProduct } from '../../services/products';
 import { GiftCardsService, type GiftCardRecord } from '../../services/gift-cards';
+import { getClosedReason, getStoreDay } from '../../services/opening-hours';
 import { StoreSettingsService, DEFAULT_STORE_SETTINGS } from '../../services/store-settings';
 
 export type { FulfillmentMethod, PaymentMethodType };
@@ -73,7 +74,7 @@ export class CheckoutPage implements OnInit {
   set fulfillment(val: FulfillmentMethod) {
     this._fulfillment = val;
     if (this.selectedSlotDate && this.selectedSlotDate < this.minSlotDate) {
-      this.selectedSlotDate = this.minSlotDate;
+      this.onSlotDateChange(this.minSlotDate);
     }
   }
   paymentMethod: PaymentMethodType = 'store';
@@ -146,26 +147,16 @@ export class CheckoutPage implements OnInit {
     return `${y}-${m}-${d}`;
   }
 
+  /** Primer día abierto con alguna franja libre: hoy para recogida, mañana para reparto. */
   get minSlotDate(): string {
-    const now = new Date();
-    if (this.fulfillment === 'pickup') {
-      if (now.getDay() !== 0 && now.getHours() < 18) {
-        return this.formatDateIso(now);
-      }
-      const next = new Date(now);
-      next.setDate(next.getDate() + 1);
-      if (next.getDay() === 0) {
-        next.setDate(next.getDate() + 1);
-      }
-      return this.formatDateIso(next);
-    } else {
-      const next = new Date(now);
-      next.setDate(next.getDate() + 1);
-      if (next.getDay() === 0) {
-        next.setDate(next.getDate() + 1);
-      }
-      return this.formatDateIso(next);
+    const date = new Date();
+    if (this.fulfillment === 'delivery') {
+      date.setDate(date.getDate() + 1);
     }
+    while (!this.slotsForDate(this.formatDateIso(date)).some((slot) => slot.available)) {
+      date.setDate(date.getDate() + 1);
+    }
+    return this.formatDateIso(date);
   }
 
   /**
@@ -173,38 +164,24 @@ export class CheckoutPage implements OnInit {
    * formulario y de la hora actual, que no son signals y dejarían el resultado obsoleto.
    */
   availableTimeSlots(): TimeSlotOption[] {
-    const dateStr = this.selectedSlotDate;
-    if (!dateStr) {
-      return CHECKOUT_TIME_SLOTS.map((s) => ({
-        ...s,
-        available: true,
-        statusBadge: s.id === '12:00 - 14:00' ? 'limited' : 'available',
-      }));
-    }
+    return this.slotsForDate(this.selectedSlotDate);
+  }
 
-    const d = new Date(dateStr + 'T12:00:00');
-    if (d.getDay() === 0) {
-      return CHECKOUT_TIME_SLOTS.map((s) => ({
-        ...s,
-        available: false,
-        statusBadge: 'available',
-      }));
-    }
-
+  private slotsForDate(dateStr: string): TimeSlotOption[] {
     const now = new Date();
     const isToday = dateStr === this.formatDateIso(now);
+    const closesAt = dateStr ? getStoreDay(new Date(dateStr + 'T12:00:00')).closesAt : Infinity;
 
-    return CHECKOUT_TIME_SLOTS.map((s) => {
-      let available = true;
-      if (isToday) {
-        available = now.getHours() + 2 <= s.startHour;
-      }
-      return {
-        ...s,
-        available,
-        statusBadge: s.id === '12:00 - 14:00' ? 'limited' : 'available',
-      };
-    });
+    return CHECKOUT_TIME_SLOTS.map((s) => ({
+      ...s,
+      available: s.endHour * 60 <= closesAt && (!isToday || now.getHours() + 2 <= s.startHour),
+      statusBadge: s.id === '12:00 - 14:00' ? 'limited' : 'available',
+    }));
+  }
+
+  private closedReason(dateStr: string): string | null {
+    const lang = this.i18n.currentLang() === 'ca' ? 'ca' : 'es';
+    return dateStr ? getClosedReason(new Date(dateStr + 'T12:00:00'), lang) : null;
   }
 
   initDefaultSlot(): void {
@@ -236,6 +213,10 @@ export class CheckoutPage implements OnInit {
         this.selectedTimeSlot = available[0].id;
       }
     }
+    this.errors.update((errs) => ({
+      ...errs,
+      slotDate: this.closedReason(newDate) ?? undefined,
+    }));
     this.onFieldInput('slotDate');
   }
 
@@ -666,12 +647,9 @@ export class CheckoutPage implements OnInit {
           ? 'La data de recollida o lliurament és obligatòria.'
           : 'La fecha de entrega o recogida es obligatoria.';
     } else {
-      const d = new Date(this.selectedSlotDate + 'T12:00:00');
-      if (d.getDay() === 0) {
-        errs.slotDate =
-          this.i18n.currentLang() === 'ca'
-            ? 'L’obrador de Cal Sardà roman tancat els diumenges per descans setmanal.'
-            : 'El obrador de Cal Sardà permanece cerrado los domingos por descanso semanal.';
+      const closedReason = this.closedReason(this.selectedSlotDate);
+      if (closedReason) {
+        errs.slotDate = closedReason;
       } else if (this.selectedSlotDate < this.minSlotDate) {
         errs.slotDate =
           this.i18n.currentLang() === 'ca'

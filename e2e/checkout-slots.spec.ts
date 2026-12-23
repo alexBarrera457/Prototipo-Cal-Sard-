@@ -1,16 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-/** Próximo día de la semana (0 = domingo) con al menos una semana de margen, en formato YYYY-MM-DD. */
-function upcomingDate(weekday: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + 7 + ((weekday - date.getDay() + 7) % 7));
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
 test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', () => {
   test.beforeEach(async ({ page }) => {
+    // Fecha fija para que los festivos no dependan del día en que se ejecute
+    await page.clock.setFixedTime(new Date(2026, 11, 23, 11, 0));
     await page.goto('/');
     await page.evaluate(() => {
       localStorage.clear();
@@ -30,8 +23,8 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
   test('muestra el selector de franjas horarias y bloquea la selección de domingos en el obrador', async ({
     page,
   }) => {
-    const sunday = upcomingDate(0);
-    const tuesday = upcomingDate(2);
+    const sunday = '2027-01-10';
+    const tuesday = '2027-01-12';
 
     // 1. Verificar presencia de la sección de franjas y aviso de preparación
     const slotsSection = page.locator('#checkout-slots-section');
@@ -84,6 +77,16 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
     await expect(confirmSlot).toBeVisible();
     await expect(confirmSlot).toContainText(tuesday);
     await expect(confirmSlot).toContainText('17:00 - 19:00');
+  });
+
+  test('no acepta recogidas en festivo y explica el motivo', async ({ page }) => {
+    await page.locator('#checkout-slot-date').fill('2026-12-25');
+    await expect(page.locator('#slot-date-error')).toContainText('Navidad');
+    await expect(page.locator('#slot-chip-morning')).toBeDisabled();
+
+    await page.locator('#checkout-slot-date').fill('2026-12-28');
+    await expect(page.locator('#slot-date-error')).toHaveCount(0);
+    await expect(page.locator('#slot-chip-morning')).toBeEnabled();
   });
 
   test('recalcula las franjas al pasar de hoy a otro día', async ({ page }) => {

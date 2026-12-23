@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { OPENING_HOURS_TEXT } from './opening-hours';
 import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
 export type SupportedLanguage = 'ca' | 'es';
@@ -88,6 +89,7 @@ export const TRANSLATIONS = {
     'home.visit_come': 'VEN A VERNOS',
     'home.visit_hours_title': 'HORARIO',
     'home.visit_hours_days': 'Lunes a viernes',
+    'home.visit_hours_saturday': 'Sábados',
     'home.visit_directions': 'Cómo llegar',
 
     // Footer
@@ -191,6 +193,7 @@ export const TRANSLATIONS = {
     'contact.email_label': 'CORREO',
     'contact.hours_label': 'HORARIO',
     'contact.hours_days': 'Lunes — Viernes',
+    'contact.hours_saturday': 'Sábados',
     'contact.name_label': 'Nombre y apellidos',
     'contact.name_placeholder': 'Tu nombre',
     'contact.email_field_label': 'Correo electrónico',
@@ -232,7 +235,7 @@ export const TRANSLATIONS = {
     'checkout.slot_pickup_notice': 'Tiempo de preparación en obrador: mínimo 2 horas.',
     'checkout.slot_delivery_notice':
       'Reparto refrigerado a domicilio: mínimo 24 horas de antelación.',
-    'checkout.sunday_closed': 'Domingos cerrado por descanso del personal.',
+    'checkout.sunday_closed': 'Sábados, solo por la mañana. Domingos y festivos, cerrado.',
     'checkout.morning': 'Mañana',
     'checkout.midday': 'Mediodía',
     'checkout.afternoon': 'Tarde',
@@ -269,7 +272,7 @@ export const TRANSLATIONS = {
       'Conserva este código de referencia único para cualquier consulta o para recoger tu encargo en tienda.',
     'checkout.status_label': 'ESTADO: CONFIRMADO',
     'checkout.pickup_point': 'PUNTO DE RECOGIDA',
-    'checkout.pickup_hours': 'Lunes a sábado: 9:00 - 14:00 y 17:00 - 20:30',
+    'checkout.pickup_hours': OPENING_HOURS_TEXT.es,
     'checkout.delivery_address': 'DIRECCIÓN DE ENTREGA',
     'checkout.estimated_date_label': 'FECHA / PLAZO ESTIMADO',
     'checkout.contact_data_label': 'DATOS DE CONTACTO',
@@ -492,7 +495,7 @@ export const TRANSLATIONS = {
     'pickup.address_label': 'Punto de Recogida',
     'pickup.open_maps': 'Cómo llegar (Google Maps)',
     'pickup.hours_label': 'Horario del Obrador hoy',
-    'pickup.hours_hint': 'De lunes a sábado. Domingos cerrado por descanso.',
+    'pickup.hours_hint': 'Sábados, solo por la mañana. Domingos y festivos, cerrado.',
     'pickup.on_my_way_btn': 'Avisar por WhatsApp: «Voy de camino»',
     'pickup.toast_copied': 'Código de recogida copiado al portapapeles.',
 
@@ -905,6 +908,7 @@ export const TRANSLATIONS = {
     'home.visit_come': 'VINE A VEURE’NS',
     'home.visit_hours_title': 'HORARI',
     'home.visit_hours_days': 'Dilluns a divendres',
+    'home.visit_hours_saturday': 'Dissabtes',
     'home.visit_directions': 'Com arribar-hi',
 
     // Footer
@@ -1008,6 +1012,7 @@ export const TRANSLATIONS = {
     'contact.email_label': 'CORREU',
     'contact.hours_label': 'HORARI',
     'contact.hours_days': 'Dilluns — Divendres',
+    'contact.hours_saturday': 'Dissabtes',
     'contact.name_label': 'Nom i cognoms',
     'contact.name_placeholder': 'El teu nom',
     'contact.email_field_label': 'Correu electrònic',
@@ -1050,7 +1055,7 @@ export const TRANSLATIONS = {
     'checkout.slot_pickup_notice': 'Temps de preparació a l’obrador: mínim 2 hores.',
     'checkout.slot_delivery_notice':
       'Repartiment refrigerat a domicili: mínim 24 hores d’antelació.',
-    'checkout.sunday_closed': 'Diumenges tancat per descans del personal.',
+    'checkout.sunday_closed': 'Dissabtes, només al matí. Diumenges i festius, tancat.',
     'checkout.morning': 'Matí',
     'checkout.midday': 'Migdia',
     'checkout.afternoon': 'Tarda',
@@ -1087,7 +1092,7 @@ export const TRANSLATIONS = {
       'Conserva aquest codi de referència únic per a qualsevol consulta o per recollir el teu encàrrec a la botiga.',
     'checkout.status_label': 'ESTAT: CONFIRMAT',
     'checkout.pickup_point': 'PUNT DE RECOLLIDA',
-    'checkout.pickup_hours': 'Dilluns a dissabte: 9:00 - 14:00 i 17:00 - 20:30',
+    'checkout.pickup_hours': OPENING_HOURS_TEXT.ca,
     'checkout.delivery_address': 'ADREÇA DE LLIURAMENT',
     'checkout.estimated_date_label': 'DATA / TERMINI ESTIMAT',
     'checkout.contact_data_label': 'DADES DE CONTACTE',
@@ -1309,7 +1314,7 @@ export const TRANSLATIONS = {
     'pickup.address_label': 'Punt de Recollida',
     'pickup.open_maps': 'Com arribar-hi (Google Maps)',
     'pickup.hours_label': 'Horari de l’Obrador avui',
-    'pickup.hours_hint': 'De dilluns a dissabte. Diumenges tancat per descans.',
+    'pickup.hours_hint': 'Dissabtes, només al matí. Diumenges i festius, tancat.',
     'pickup.on_my_way_btn': 'Avisar per WhatsApp: «Ja vinc de camí»',
     'pickup.toast_copied': 'Codi de recollida copiat al porta-retalls.',
 
