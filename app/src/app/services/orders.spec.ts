@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  DEFAULT_INITIAL_ORDERS,
   InMemoryOrdersRepository,
   ORDERS_REPOSITORY,
   OrdersRepository,
@@ -129,15 +130,64 @@ function createMockSupabaseClient() {
 }
 
 describe('OrdersService', () => {
-  it('generates friendly reference codes formatted as CS-YYYY-XXXX', () => {
-    const service = new OrdersService();
-    const currentYear = new Date().getFullYear();
+  describe('generateOrderReference', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
 
-    const ref1 = service.generateOrderReference();
-    const ref2 = service.generateOrderReference();
+    it('generates reference codes formatted as CS-YYYY-number', () => {
+      const currentYear = new Date().getFullYear();
+      expect(new OrdersService().generateOrderReference()).toMatch(
+        new RegExp(`^CS-${currentYear}-\\d{10}$`),
+      );
+    });
 
-    expect(ref1).toBe(`CS-${currentYear}-1042`);
-    expect(ref2).toBe(`CS-${currentYear}-1043`);
+    it('never repeats a reference within a session, even in the same instant', () => {
+      vi.useFakeTimers({ now: new Date(2026, 11, 23, 16, 0, 0) });
+      vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      const service = new OrdersService();
+
+      const refs = Array.from({ length: 200 }, () => service.generateOrderReference());
+      expect(new Set(refs).size).toBe(200);
+    });
+
+    it('does not restart the numbering after reloading the page', () => {
+      vi.useFakeTimers({ now: new Date(2026, 11, 23, 16, 0, 0) });
+      const beforeReload = new OrdersService().generateOrderReference();
+
+      vi.setSystemTime(new Date(2026, 11, 23, 16, 0, 1));
+      const afterReload = new OrdersService().generateOrderReference();
+
+      expect(afterReload > beforeReload).toBe(true);
+    });
+
+    it('skips references already used by a known order', async () => {
+      vi.useFakeTimers({ now: new Date(2026, 11, 23, 16, 0, 0) });
+      vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      const taken = new OrdersService().generateOrderReference();
+
+      const service = new OrdersService(
+        new InMemoryOrdersRepository([{ ...DEFAULT_INITIAL_ORDERS[0], reference: taken }]),
+      );
+      await service.loadAllOrders();
+
+      expect(service.generateOrderReference()).not.toBe(taken);
+    });
+
+    it('keeps new orders separate from the sample orders when updating their status', async () => {
+      const service = new OrdersService();
+      const created = await service.submitOrder({
+        customer: { name: 'Carles Puig', email: 'carles@test.cat', phone: '612345678' },
+        items: [{ name: 'Cava Sardà', price: 14.75, quantity: 1 }],
+        fulfillment: 'pickup',
+      });
+
+      await service.updateOrderStatus('CS-2026-1042', 'entregado');
+
+      expect((await service.getOrder(created.reference!))?.status).toBe('confirmed');
+      expect((await service.getOrder('CS-2026-1042'))?.status).toBe('entregado');
+    });
   });
 
   it('provides appropriate estimated dates and payment instructions for pickup and delivery', () => {

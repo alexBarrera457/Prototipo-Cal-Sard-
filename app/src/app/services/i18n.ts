@@ -239,6 +239,10 @@ export const TRANSLATIONS = {
     'checkout.evening': 'Noche',
     'checkout.slot_available': 'Disponible',
     'checkout.slot_limited': 'Últimas plazas',
+    'checkout.slot_unavailable': 'No disponible',
+    'product.allergens_unknown': 'Alérgenos sin confirmar: consúltanos antes de comprar.',
+    'store.empty_dietary':
+      'No hay productos con alérgenos declarados que cumplan este filtro. Consúltanos si tienes alguna alergia o intolerancia.',
     'checkout.scheduled_slot': 'Cita concertada',
     'checkout.prepare_preview': 'PREPARAR VISTA PREVIA',
     'checkout.preview_ready': 'VISTA PREVIA LISTA',
@@ -1053,6 +1057,10 @@ export const TRANSLATIONS = {
     'checkout.evening': 'Vespre',
     'checkout.slot_available': 'Disponible',
     'checkout.slot_limited': 'Últimes places',
+    'checkout.slot_unavailable': 'No disponible',
+    'product.allergens_unknown': 'Al·lèrgens sense confirmar: consulta’ns abans de comprar.',
+    'store.empty_dietary':
+      'No hi ha productes amb al·lèrgens declarats que compleixin aquest filtre. Consulta’ns si tens alguna al·lèrgia o intolerància.',
     'checkout.scheduled_slot': 'Cita concertada',
     'checkout.prepare_preview': 'PREPARAR VISTA PRÈVIA',
     'checkout.preview_ready': 'VISTA PRÈVIA A PUNT',

@@ -11,6 +11,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { CartService } from '../../services/cart';
 import { I18nService } from '../../services/i18n';
 import {
+  hasAllergenInfo,
   isGlutenFree,
   isLactoseFree,
   ProductsService,
@@ -32,6 +33,10 @@ export class ProductDetail implements OnChanges {
   public readonly auth = inject(AuthService, { optional: true });
   public readonly favoritesService = inject(FavoritesService);
   public readonly stockAlertService = inject(StockAlertService);
+
+  get hasAllergenInfo(): boolean {
+    return hasAllergenInfo(this.product);
+  }
 
   get isGlutenFree(): boolean {
     return isGlutenFree(this.product);

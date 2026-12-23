@@ -168,7 +168,11 @@ export class CheckoutPage implements OnInit {
     }
   }
 
-  readonly availableTimeSlots = computed<TimeSlotOption[]>(() => {
+  /**
+   * Franjas del día elegido. Es un método y no un `computed` porque depende de la fecha del
+   * formulario y de la hora actual, que no son signals y dejarían el resultado obsoleto.
+   */
+  availableTimeSlots(): TimeSlotOption[] {
     const dateStr = this.selectedSlotDate;
     if (!dateStr) {
       return CHECKOUT_TIME_SLOTS.map((s) => ({
@@ -201,7 +205,7 @@ export class CheckoutPage implements OnInit {
         statusBadge: s.id === '12:00 - 14:00' ? 'limited' : 'available',
       };
     });
-  });
+  }
 
   initDefaultSlot(): void {
     if (!this.selectedSlotDate || this.selectedSlotDate < this.minSlotDate) {
@@ -685,6 +689,14 @@ export class CheckoutPage implements OnInit {
         this.i18n.currentLang() === 'ca'
           ? 'Has de triar una franja horària concertada.'
           : 'Debes elegir una franja horaria concertada.';
+    } else if (
+      !errs.slotDate &&
+      !this.availableTimeSlots().some((s) => s.id === this.selectedTimeSlot && s.available)
+    ) {
+      errs.slotTime =
+        this.i18n.currentLang() === 'ca'
+          ? 'Aquesta franja ja no està disponible. Tria’n una altra.'
+          : 'Esta franja ya no está disponible. Elige otra.';
     }
 
     this.errors.set(errs);

@@ -101,8 +101,27 @@ describe('ProductDetail', () => {
       shortDescription: 'Botella 500 ml',
     };
 
-    expect(component.isGlutenFree).toBe(true);
-    expect(component.isLactoseFree).toBe(true);
+    expect(component.isGlutenFree).toBe(false);
+    expect(component.isLactoseFree).toBe(false);
+  });
+
+  it('warns that allergen information is missing instead of showing dietary badges', () => {
+    const undeclared = TestBed.createComponent(ProductDetail);
+    undeclared.componentRef.setInput('product', {
+      number: 'A1',
+      name: 'Aceite de Oliva Virgen Extra',
+      price: 15,
+      category: 'ACEITES',
+      image: 'aceite.jpg',
+      description: 'Aceite de oliva virgen extra arbequina',
+      shortDescription: 'Botella 500 ml',
+      allergens: [],
+    });
+    undeclared.detectChanges();
+
+    const row = undeclared.nativeElement.querySelector('.product-dietary-row') as HTMLElement;
+    expect(row.querySelector('.dietary-badge')).toBeNull();
+    expect(row.textContent).toContain('Alérgenos sin confirmar');
   });
 
   it('detects user allergen conflicts based on authenticated customer preferences', () => {
