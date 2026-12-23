@@ -667,7 +667,7 @@ export class SupabaseOrdersRepository implements OrdersRepository {
 export class OrdersService {
   private readonly repository: OrdersRepository;
   private readonly notificationService: NotificationService;
-  private orderCounter = 1042;
+  private lastSequence = 0;
   readonly latestOrder = signal<Order | null>(null);
   readonly allOrders = signal<Order[]>([]);
   readonly loading = signal<boolean>(false);
@@ -877,12 +877,25 @@ export class OrdersService {
   }
 
   /**
-   * Genera un código identificador amigable y reconocible (ej: CS-2026-1042).
+   * Genera un código identificador único (ej: CS-2026-3081600042).
+   *
+   * El número combina los segundos transcurridos del año (8 dígitos) y 2 dígitos aleatorios.
+   * Así no depende de un contador en memoria, que se reiniciaba en cada recarga y repetía
+   * referencias, y los pedidos siguen ordenados por fecha.
    */
   generateOrderReference(): string {
-    const year = new Date().getFullYear();
-    const count = this.orderCounter++;
-    return `CS-${year}-${count}`;
+    const now = new Date();
+    const year = now.getFullYear();
+    const seconds = Math.floor((now.getTime() - new Date(year, 0, 1).getTime()) / 1000);
+    const toReference = (value: number) => `CS-${year}-${String(value).padStart(10, '0')}`;
+
+    const candidate = seconds * 100 + Math.floor(Math.random() * 100);
+    let sequence = Math.max(candidate, this.lastSequence + 1);
+    while (this.allOrders().some((order) => order.reference === toReference(sequence))) {
+      sequence++;
+    }
+    this.lastSequence = sequence;
+    return toReference(sequence);
   }
 
   /**

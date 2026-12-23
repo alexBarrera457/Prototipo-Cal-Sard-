@@ -86,6 +86,21 @@ test.describe('Selector de Fecha y Franja Horaria de Entrega y Recogida (#65)', 
     await expect(confirmSlot).toContainText('17:00 - 19:00');
   });
 
+  test('recalcula las franjas al pasar de hoy a otro día', async ({ page }) => {
+    // Miércoles por la tarde: hoy ya no quedan franjas de mañana
+    await page.clock.setFixedTime(new Date(2026, 11, 23, 15, 40));
+    await page.goto('/preparar-pedido');
+
+    const morningChip = page.locator('#slot-chip-morning');
+    await expect(page.locator('#checkout-slot-date')).toHaveValue('2026-12-23');
+    await expect(morningChip).toBeDisabled();
+
+    await page.locator('#checkout-slot-date').fill('2026-12-24');
+    await expect(morningChip).toBeEnabled();
+    await morningChip.click();
+    await expect(morningChip).toHaveClass(/selected/);
+  });
+
   test('adapta el aviso de antelación mínima al cambiar a reparto a domicilio (mínimo 24 horas)', async ({
     page,
   }) => {

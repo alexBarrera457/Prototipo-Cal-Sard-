@@ -32,22 +32,47 @@ export interface FilterProductsOptions {
   lactoseFreeOnly?: boolean;
 }
 
-export function isGlutenFree(product: StoreProduct): boolean {
-  if (!product.allergens || product.allergens.length === 0) return true;
-  return !product.allergens.some((a) => {
-    const l = a.toLowerCase();
-    return (
-      l.includes('gluten') || l.includes('trigo') || l.includes('cebada') || l.includes('centeno')
-    );
+/** Términos (es/ca, sin acentos) que indican presencia de gluten o lácteos en un alérgeno. */
+const GLUTEN_TERMS = [
+  'gluten',
+  'trigo',
+  'blat',
+  'cebada',
+  'ordi',
+  'centeno',
+  'segol',
+  'avena',
+  'civada',
+  'espelta',
+];
+const LACTOSE_TERMS = ['lact', 'leche', 'llet'];
+
+/** Indica si el producto tiene alérgenos declarados. Una lista vacía significa «sin datos». */
+export function hasAllergenInfo(product: StoreProduct): boolean {
+  return (product.allergens?.length ?? 0) > 0;
+}
+
+/**
+ * Por seguridad alimentaria, solo se afirma que un producto es apto si tiene alérgenos
+ * declarados y ninguno coincide: la ausencia de datos nunca equivale a «apto».
+ */
+function isDeclaredFreeOf(product: StoreProduct, terms: readonly string[]): boolean {
+  if (!hasAllergenInfo(product)) return false;
+  return !product.allergens!.some((allergen) => {
+    const normalized = allergen
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    return terms.some((term) => normalized.includes(term));
   });
 }
 
+export function isGlutenFree(product: StoreProduct): boolean {
+  return isDeclaredFreeOf(product, GLUTEN_TERMS);
+}
+
 export function isLactoseFree(product: StoreProduct): boolean {
-  if (!product.allergens || product.allergens.length === 0) return true;
-  return !product.allergens.some((a) => {
-    const l = a.toLowerCase();
-    return l.includes('láct') || l.includes('lact') || l.includes('leche') || l.includes('llet');
-  });
+  return isDeclaredFreeOf(product, LACTOSE_TERMS);
 }
 
 export interface PaginatedResult<T> {

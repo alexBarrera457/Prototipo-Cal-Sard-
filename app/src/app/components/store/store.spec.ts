@@ -81,6 +81,13 @@ describe('Store', () => {
     expect(component.glutenFreeFilter()).toBe(false);
     expect(component.lactoseFreeFilter()).toBe(false);
 
+    component.products.update((items) =>
+      items.map((p) => {
+        if (p.number === '01') return { ...p, allergens: ['Sulfitos'] };
+        if (p.number === '02') return { ...p, allergens: ['Lácteos'] };
+        return p;
+      }),
+    );
     const totalInitial = component.filteredProducts().length;
 
     // Toggle gluten free
@@ -89,8 +96,7 @@ describe('Store', () => {
     expect(component.currentPage()).toBe(1);
 
     const glutenFreeCount = component.filteredProducts().length;
-    expect(glutenFreeCount).toBeGreaterThan(0);
-    expect(glutenFreeCount).toBeLessThanOrEqual(totalInitial);
+    expect(glutenFreeCount).toBe(2);
     expect(component.filteredProducts().every((p) => component.isGlutenFree(p))).toBe(true);
 
     // Toggle lactose free as well
@@ -101,6 +107,7 @@ describe('Store', () => {
         .filteredProducts()
         .every((p) => component.isGlutenFree(p) && component.isLactoseFree(p)),
     ).toBe(true);
+    expect(component.filteredProducts().map((p) => p.number)).toEqual(['01']);
 
     // Untoggle
     component.toggleGlutenFree();
@@ -110,6 +117,15 @@ describe('Store', () => {
     component.toggleLactoseFree();
     expect(component.lactoseFreeFilter()).toBe(false);
     expect(component.filteredProducts().length).toBe(totalInitial);
+  });
+
+  it('explains missing allergen data when a dietary filter has no results', () => {
+    component.products.update((items) => items.map((p) => ({ ...p, allergens: [] })));
+    component.toggleGlutenFree();
+    fixture.detectChanges();
+
+    const empty = fixture.nativeElement.querySelector('.store-empty-search') as HTMLElement;
+    expect(empty.textContent).toContain('alérgenos declarados');
   });
 
   it('toggles product favorite status when clicking heart button', async () => {

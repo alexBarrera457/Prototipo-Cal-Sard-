@@ -310,6 +310,8 @@
           {{ i18n.t('store.empty_search_prefix') }} “{{ searchTerm() }}”.
           {{ i18n.t('store.empty_search_suffix') }}
         </p>
+      } @else if (glutenFreeFilter() || lactoseFreeFilter()) {
+        <p>{{ i18n.t('store.empty_dietary') }}</p>
       } @else {
         <p>
           {{
