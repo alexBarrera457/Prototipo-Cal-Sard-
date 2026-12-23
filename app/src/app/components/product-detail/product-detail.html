@@ -92,7 +92,7 @@
           >🥛 {{ i18n.currentLang() === 'ca' ? 'Sense Lactosa' : 'Sin Lactosa' }}</span
         >
       }
-      @if (product.allergens && product.allergens.length > 0) {
+      @if (hasAllergenInfo) {
         <div class="product-allergens-tags">
           <span class="allergens-label">{{
             i18n.currentLang() === 'ca' ? 'Al·lèrgens presents:' : 'Alérgenos presentes:'
@@ -101,6 +101,8 @@
             <span class="allergen-tag">⚠️ {{ all }}</span>
           }
         </div>
+      } @else {
+        <span class="allergens-label">{{ i18n.t('product.allergens_unknown') }}</span>
       }
 
       @if (userAllergenConflict.length > 0) {
