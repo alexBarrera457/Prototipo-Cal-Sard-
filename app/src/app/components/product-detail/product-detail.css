@@ -365,6 +365,7 @@
 
 .product-detail-purchase {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
 
   gap: 12px;
@@ -376,6 +377,7 @@
 
 .quantity {
   display: flex;
+  flex: none;
   align-items: center;
   border: 1px solid rgba(36, 27, 21, 0.35);
   border-radius: var(--radius-xs);
@@ -383,6 +385,7 @@
 }
 
 .quantity button {
+  flex: none;
   width: 50px;
   height: 55px;
   border: none;
@@ -418,7 +421,9 @@
    ========================= */
 
 .product-detail-button {
+  flex: 1 0 auto;
   min-width: 210px;
+  min-height: 55px;
   padding: 0 30px;
   border: 1px solid #241b15;
   border-radius: var(--radius-xs);
@@ -486,7 +491,10 @@
 
 .product-detail-favorite-button {
   display: inline-flex;
+  flex: 1 0 auto;
   align-items: center;
+  justify-content: center;
+  min-height: 55px;
   gap: 8px;
   padding: 0 18px;
   border: 1px solid rgba(36, 27, 21, 0.35);
@@ -587,10 +595,6 @@
 
   .quantity {
     width: fit-content;
-  }
-
-  .product-detail-button {
-    min-height: 55px;
   }
 }
 

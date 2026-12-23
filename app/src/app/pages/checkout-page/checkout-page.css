@@ -338,6 +338,11 @@
   font-size: 13px;
 }
 
+.summary-total strong {
+  flex: none;
+  white-space: nowrap;
+}
+
 .shipping-total {
   border-top: 1px dashed rgba(34, 26, 20, 0.15);
   margin-top: 8px;
@@ -946,11 +951,13 @@
 
 .coupon-input-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .coupon-input {
-  flex: 1;
+  flex: 999 1 240px;
+  min-width: 0;
   padding: 0.55rem 0.75rem;
   border: 1px solid #dcd3c4;
   border-radius: 6px;
@@ -962,12 +969,20 @@
   color: #251c15;
 }
 
+.coupon-input::placeholder {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-transform: none;
+}
+
 .coupon-input:focus {
   outline: none;
   border-color: #8b261e;
 }
 
 .btn-apply-coupon {
+  flex: 1 0 auto;
   background: #251c15;
   color: #faf7f2;
   border: none;
