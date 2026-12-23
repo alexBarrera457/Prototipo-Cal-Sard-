@@ -86,6 +86,9 @@ test.describe('Suite E2E de Seguridad y Ciclo de Vida Completo de Pedidos (Issue
     await expect(printBtn).toBeVisible();
     await printBtn.click();
 
+    // El pedido debe conservarse al recargar la página
+    await page.reload();
+
     // PASO 3: Transición SPA a /cuenta y acceso como Administrador
     await page.locator('a.account-button').click();
     await expect(page.locator('.login-card')).toBeVisible();

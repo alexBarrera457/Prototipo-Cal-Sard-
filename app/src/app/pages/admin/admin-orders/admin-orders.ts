@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
+  isSameOrder,
   OrdersService,
   type Order,
   type OrderStatus,
@@ -366,10 +367,7 @@ export class AdminOrders {
     try {
       const updated = await this.ordersService.updateOrderWeighing(refOrId, index, weight);
       if (updated) {
-        if (
-          this.selectedOrder()?.reference === order.reference ||
-          this.selectedOrder()?.id === order.id
-        ) {
+        if (isSameOrder(this.selectedOrder(), order)) {
           this.selectedOrder.set(updated);
         }
         const isCa = this.i18n.currentLang() === 'ca';
