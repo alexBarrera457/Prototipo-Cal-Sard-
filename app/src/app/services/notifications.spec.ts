@@ -249,7 +249,7 @@ describe('NotificationService', () => {
 
       const readyEs = service.getStatusAlertCopy('listo_recogida', 'pickup', 'es');
       expect(readyEs.badge).toBe('LISTO PARA RECOGER');
-      expect(readyEs.instructions).toContain('Lunes a sábado de 9:00 a 14:00');
+      expect(readyEs.instructions).toContain('Lunes a viernes: 09:30 - 14:30');
 
       const shippedEs = service.getStatusAlertCopy('enviado', 'delivery', 'es');
       expect(shippedEs.badge).toBe('EN REPARTO');
@@ -265,7 +265,7 @@ describe('NotificationService', () => {
 
       const readyCa = service.getStatusAlertCopy('listo_recogida', 'pickup', 'ca');
       expect(readyCa.badge).toBe('A PUNT PER RECOLLIR');
-      expect(readyCa.instructions).toContain('De dilluns a dissabte');
+      expect(readyCa.instructions).toContain('Dilluns a divendres: 09:30 - 14:30');
 
       const shippedCa = service.getStatusAlertCopy('enviado', 'delivery', 'ca');
       expect(shippedCa.badge).toBe('EN REPARTIMENT');

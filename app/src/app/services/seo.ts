@@ -154,6 +154,12 @@ export class SeoService {
           opens: '16:30',
           closes: '20:30',
         },
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: 'Saturday',
+          opens: '09:30',
+          closes: '14:30',
+        },
       ],
       hasMap: 'https://maps.google.com/?q=Carrer+de+Marina,+237,+08013+Barcelona',
     };

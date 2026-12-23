@@ -126,7 +126,7 @@ test.describe('Navegación Completa del Menú de Administración: Facturación y
     // Restablecer valores predeterminados
     await page.locator('.btn-reset').click();
     await expect(page.locator('.settings-toast')).toBeVisible();
-    await expect(phoneInput).toHaveValue('+34 93 245 67 89');
+    await expect(phoneInput).toHaveValue('+34 93 232 55 08');
     await expect(freeShippingInput).toHaveValue('80');
   });
 
