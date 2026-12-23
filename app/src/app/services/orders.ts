@@ -1,4 +1,5 @@
-import { Inject, Injectable, InjectionToken, Optional, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Inject, Injectable, InjectionToken, Optional, PLATFORM_ID, signal } from '@angular/core';
 import type {
   CartItem,
   FulfillmentMethod,
@@ -57,6 +58,15 @@ export interface OrdersRepository {
 }
 
 export const ORDERS_REPOSITORY = new InjectionToken<OrdersRepository>('ORDERS_REPOSITORY');
+
+/**
+ * Indica si dos registros son el mismo pedido. Los pedidos sin conexión no tienen `id`,
+ * así que dos `id` ausentes no cuentan como coincidencia.
+ */
+export function isSameOrder(a?: Order | null, b?: Order | null): boolean {
+  if (!a || !b) return false;
+  return (!!a.reference && a.reference === b.reference) || (!!a.id && a.id === b.id);
+}
 
 export const DEFAULT_INITIAL_ORDERS: Order[] = [
   {
@@ -283,6 +293,98 @@ export class InMemoryOrdersRepository implements OrdersRepository {
     }
     this.orders[orderIndex] = { ...order };
     return { ...this.orders[orderIndex] };
+  }
+}
+
+/**
+ * Adaptador que conserva los pedidos en el localStorage del navegador entre recargas.
+ *
+ * Solo guarda los pedidos nuevos o modificados y los combina con los iniciales al leer. Consulta
+ * el almacenamiento en cada operación para no pisar los pedidos hechos desde otra pestaña.
+ */
+export class LocalStorageOrdersRepository implements OrdersRepository {
+  private readonly storageKey = 'cal-sarda-orders';
+  /** Copia en memoria para cuando el navegador no permite guardar (cuota o modo privado). */
+  private unsaved: Order[] | null = null;
+
+  constructor(private readonly initialOrders: Order[] = []) {}
+
+  async saveOrder(order: Order): Promise<Order> {
+    const saved: Order = { ...order };
+    this.write([saved, ...this.read().filter((o) => !isSameOrder(o, saved))]);
+    return saved;
+  }
+
+  async getOrder(referenceOrId: string): Promise<Order | null> {
+    return this.find(referenceOrId);
+  }
+
+  async getAllOrders(): Promise<Order[]> {
+    const stored = this.read();
+    const added = stored.filter((o) => !this.initialOrders.some((i) => isSameOrder(i, o)));
+    const initial = this.initialOrders.map((i) => stored.find((o) => isSameOrder(i, o)) ?? i);
+    return [...added, ...initial];
+  }
+
+  async updateOrderStatus(referenceOrId: string, status: OrderStatus): Promise<Order | null> {
+    const order = this.find(referenceOrId);
+    return order ? this.updateOrder({ ...order, status }) : null;
+  }
+
+  async updateOrder(order: Order): Promise<Order | null> {
+    const stored = this.read();
+    const updated: Order = { ...order };
+    if (stored.some((o) => isSameOrder(o, order))) {
+      this.write(stored.map((o) => (isSameOrder(o, order) ? updated : o)));
+    } else if (this.initialOrders.some((o) => isSameOrder(o, order))) {
+      this.write([...stored, updated]);
+    } else {
+      return null;
+    }
+    return { ...updated };
+  }
+
+  private find(referenceOrId: string): Order | null {
+    return (
+      [...this.read(), ...this.initialOrders].find(
+        (o) => o.reference === referenceOrId || o.id === referenceOrId,
+      ) ?? null
+    );
+  }
+
+  private read(): Order[] {
+    if (this.unsaved) {
+      return this.unsaved;
+    }
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(this.storageKey) ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter(this.isOrder) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private write(orders: Order[]): void {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(orders));
+      this.unsaved = null;
+    } catch {
+      this.unsaved = orders;
+    }
+  }
+
+  private isOrder(value: unknown): value is Order {
+    const order = value as Partial<Order> | null;
+    return (
+      typeof order === 'object' &&
+      order !== null &&
+      typeof order.reference === 'string' &&
+      typeof order.status === 'string' &&
+      Number.isFinite(order.total) &&
+      typeof order.customer === 'object' &&
+      order.customer !== null &&
+      Array.isArray(order.items)
+    );
   }
 }
 
@@ -681,11 +783,16 @@ export class OrdersService {
     supabaseClient?: SupabaseClient | null,
     @Optional()
     notificationService?: NotificationService,
+    @Optional()
+    @Inject(PLATFORM_ID)
+    platformId?: object,
   ) {
     if (repository) {
       this.repository = repository;
     } else if (supabaseClient) {
       this.repository = new SupabaseOrdersRepository(supabaseClient);
+    } else if (platformId && isPlatformBrowser(platformId)) {
+      this.repository = new LocalStorageOrdersRepository(DEFAULT_INITIAL_ORDERS);
     } else {
       this.repository = new InMemoryOrdersRepository(DEFAULT_INITIAL_ORDERS);
     }
@@ -727,14 +834,9 @@ export class OrdersService {
     const updated = (await this.repository.updateOrderStatus?.(referenceOrId, status)) ?? null;
     if (updated) {
       this.allOrders.update((orders) =>
-        orders.map((o) =>
-          o.reference === updated.reference || o.id === updated.id ? { ...updated } : o,
-        ),
+        orders.map((o) => (isSameOrder(o, updated) ? { ...updated } : o)),
       );
-      if (
-        this.latestOrder()?.reference === updated.reference ||
-        this.latestOrder()?.id === updated.id
-      ) {
+      if (isSameOrder(this.latestOrder(), updated)) {
         this.latestOrder.set({ ...updated });
       }
 
@@ -859,17 +961,10 @@ export class OrdersService {
     }
 
     this.allOrders.update((orders) =>
-      orders.map((o) =>
-        o.reference === updatedOrder.reference || o.id === updatedOrder.id
-          ? { ...updatedOrder }
-          : o,
-      ),
+      orders.map((o) => (isSameOrder(o, updatedOrder) ? { ...updatedOrder } : o)),
     );
 
-    if (
-      this.latestOrder()?.reference === updatedOrder.reference ||
-      this.latestOrder()?.id === updatedOrder.id
-    ) {
+    if (isSameOrder(this.latestOrder(), updatedOrder)) {
       this.latestOrder.set({ ...updatedOrder });
     }
 
@@ -969,10 +1064,7 @@ export class OrdersService {
 
     const saved = await this.repository.saveOrder(order);
     this.latestOrder.set(saved);
-    this.allOrders.update((orders) => [
-      saved,
-      ...orders.filter((o) => o.reference !== saved.reference && o.id !== saved.id),
-    ]);
+    this.allOrders.update((orders) => [saved, ...orders.filter((o) => !isSameOrder(o, saved))]);
 
     try {
       if (saved.status === 'proforma' || saved.status === 'presupuesto') {
