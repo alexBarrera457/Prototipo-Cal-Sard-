@@ -10,6 +10,7 @@ import type {
   PaymentStatus,
 } from '@cal-sarda/domain';
 import { NotificationService } from './notifications';
+import { OPENING_HOURS_TEXT } from './opening-hours';
 import { SUPABASE_CLIENT, type SupabaseClient } from './supabase';
 
 export type {
@@ -998,7 +999,7 @@ export class OrdersService {
    */
   getEstimatedDateLabel(fulfillment: FulfillmentMethod): string {
     if (fulfillment === 'pickup') {
-      return 'Disponible para recogida en tienda a partir de mañana (laborable de 9:00 a 14:00 y de 17:00 a 20:30) en Carrer de Marina, 237, Barcelona';
+      return `Disponible para recogida en tienda (Carrer de Marina, 237, Barcelona) a partir del próximo día laborable. ${OPENING_HOURS_TEXT.es}`;
     }
     return 'Entrega estimada en 24-48 horas laborables (transporte refrigerado urgente)';
   }

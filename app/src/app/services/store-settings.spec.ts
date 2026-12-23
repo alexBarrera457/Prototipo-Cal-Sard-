@@ -54,7 +54,7 @@ describe('StoreSettingsService', () => {
     expect(service.settings().fiscal.phone).toBe('+34 00 000 00 00');
 
     service.resetToDefaults();
-    expect(service.settings().fiscal.phone).toBe('+34 93 245 67 89');
+    expect(service.settings().fiscal.phone).toBe('+34 93 232 55 08');
   });
 
   it('displays and clears toast messages', () => {

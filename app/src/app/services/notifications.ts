@@ -1,4 +1,5 @@
 import { Inject, inject, Injectable, InjectionToken, Optional, signal } from '@angular/core';
+import { OPENING_HOURS_TEXT } from './opening-hours';
 import type { Order, OrderStatus } from '@cal-sarda/domain';
 
 export interface OrderStatusWebhookPayload {
@@ -268,7 +269,7 @@ export class NotificationService {
         <div style="background-color: #f7f3ed; border-left: 4px solid #aa845c; padding: 14px 18px; margin: 20px 0;">
           <h4 style="margin: 0 0 6px; color: #251c15; font-size: 15px;">🏪 Recogida en tienda física</h4>
           <p style="margin: 0 0 4px; color: #4a3e35; font-size: 14px;"><strong>Cal Sardà</strong> · Carrer de Marina, 237, 08013 Barcelona</p>
-          <p style="margin: 0 0 4px; color: #6e5f52; font-size: 13px;">Horario obrador: Lunes a sábado de 9:00 a 14:00 y de 17:00 a 20:30</p>
+          <p style="margin: 0 0 4px; color: #6e5f52; font-size: 13px;">Horario obrador: ${OPENING_HOURS_TEXT.es}</p>
           <p style="margin: 6px 0 0; color: #251c15; font-size: 13px;"><strong>${order.scheduledDate ? 'Cita concertada:' : 'Disponibilidad estimada:'}</strong> ${order.scheduledDate ? `${order.scheduledDate} ${order.scheduledTimeSlot ? `(${order.scheduledTimeSlot})` : ''}` : (order.estimatedDate ?? 'A partir de mañana a las 10:00 h')}</p>
         </div>`
         : `
@@ -631,8 +632,7 @@ TOTAL ENCARGO: ${order.total.toFixed(2)} €
             headline: 'Ja pots venir a recollir la teva comanda',
             message:
               'La teva comanda ja està empaquetada i reservada al teu nom al nostre establiment.',
-            instructions:
-              'Punt de recollida: Cal Sardà · Carrer de Marina, 237, 08013 Barcelona. Horari: De dilluns a dissabte de 9:00 a 14:00 i de 17:00 a 20:30.',
+            instructions: `Punt de recollida: Cal Sardà · Carrer de Marina, 237, 08013 Barcelona. Horari: ${OPENING_HOURS_TEXT.ca}`,
           };
         case 'enviado':
           return {
@@ -710,8 +710,7 @@ TOTAL ENCARGO: ${order.total.toFixed(2)} €
           headline: 'Ya puedes venir a buscar tu encargo',
           message:
             'Tu encargo ya está empaquetado y reservado a tu nombre en nuestro establecimiento.',
-          instructions:
-            'Punto de recogida: Cal Sardà · Carrer de Marina, 237, 08013 Barcelona. Horario: Lunes a sábado de 9:00 a 14:00 y de 17:00 a 20:30.',
+          instructions: `Punto de recogida: Cal Sardà · Carrer de Marina, 237, 08013 Barcelona. Horario: ${OPENING_HOURS_TEXT.es}`,
         };
       case 'enviado':
         return {

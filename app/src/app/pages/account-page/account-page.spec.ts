@@ -564,7 +564,7 @@ describe('AccountPage', () => {
 
       const hours = component.getStoreTodayHours();
       expect(hours.dayName).toBeTruthy();
-      expect(hours.hours).toContain('08:30');
+      expect(hours.hours).toMatch(/^09:30 - 14:30|^Cerrado/);
 
       const waUrl = component.getWhatsAppOnMyWayUrl(pickupOrder);
       expect(waUrl).toContain('wa.me/34932325508');

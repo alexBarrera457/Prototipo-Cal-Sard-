@@ -5,21 +5,17 @@ import { CheckoutPage } from './checkout-page';
 import { CART_STORAGE_ADAPTER, CartService, InMemoryCartAdapter } from '../../services/cart';
 import { AuthService } from '../../services/auth';
 
-/** Próximo día de la semana (0 = domingo) con al menos una semana de margen, en formato YYYY-MM-DD. */
-function upcomingDate(weekday: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + 7 + ((weekday - date.getDay() + 7) % 7));
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
 describe('CheckoutPage', () => {
+  afterEach(() => vi.useRealTimers());
+
   let component: CheckoutPage;
   let fixture: ComponentFixture<CheckoutPage>;
   let cartService: CartService;
 
   beforeEach(async () => {
+    // Fecha fija: los festivos no deben cambiar el resultado según el día en que se ejecute
+    vi.useFakeTimers({ now: new Date(2026, 11, 23, 11, 0), toFake: ['Date'] });
+
     const adapter = new InMemoryCartAdapter([
       {
         name: 'Secallona artesana',
@@ -598,8 +594,8 @@ describe('CheckoutPage', () => {
   });
 
   it('validates date and time slot selection and records scheduled slot in order (#65)', async () => {
-    const sunday = upcomingDate(0);
-    const tuesday = upcomingDate(2);
+    const sunday = '2027-01-10';
+    const tuesday = '2027-01-12';
 
     // 1. Initial state has default slot date and time slot
     expect(component.selectedSlotDate).toBeTruthy();
@@ -669,7 +665,35 @@ describe('CheckoutPage', () => {
       component.onSlotDateChange(TODAY);
     });
 
-    afterEach(() => vi.useRealTimers());
+    it('closes on public holidays and explains why', () => {
+      component.onSlotDateChange('2026-12-25');
+      expect(slotIds()).toEqual([]);
+      expect(component.errors().slotDate).toContain('Navidad');
+
+      component.validate();
+      expect(component.errors().slotDate).toContain('Navidad');
+
+      component.onSlotDateChange(TOMORROW);
+      expect(component.errors().slotDate).toBeUndefined();
+    });
+
+    it('offers only the morning slots on Saturdays', () => {
+      component.onSlotDateChange('2027-01-09');
+      expect(slotIds()).toEqual(['10:00 - 12:00', '12:00 - 14:00']);
+    });
+
+    it('proposes the next open day when today has no slots left', () => {
+      // Jueves 24 por la noche: 25 y 26 son festivos y el 27 es domingo
+      vi.setSystemTime(new Date(2026, 11, 24, 19, 0));
+      expect(component.minSlotDate).toBe('2026-12-28');
+      component.fulfillment = 'delivery';
+      expect(component.minSlotDate).toBe('2026-12-28');
+
+      // Sábado a mediodía: ya no quedan franjas y por la tarde está cerrado
+      component.fulfillment = 'pickup';
+      vi.setSystemTime(new Date(2027, 0, 9, 12, 0));
+      expect(component.minSlotDate).toBe('2027-01-11');
+    });
 
     it('recalculates the slots when the date changes', () => {
       expect(slotIds()).toEqual(['17:00 - 19:00', '19:00 - 20:30']);

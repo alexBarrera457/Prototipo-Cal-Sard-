@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { STORE_PHONE } from './opening-hours';
 import { jsPDF } from 'jspdf';
 import type { Invoice, InvoiceItem, Order, TaxBreakdownItem } from '@cal-sarda/domain';
 
@@ -10,7 +11,7 @@ export const CAL_SARDA_COMPANY_INFO = {
   postalCode: '08013',
   city: 'Barcelona',
   country: 'España',
-  phone: '+34 93 245 67 89',
+  phone: `+34 ${STORE_PHONE}`,
   email: 'obrador@calsarda.com',
 };
 
@@ -550,7 +551,7 @@ export class InvoicingService {
     <div class="footer-note">
       ${
         isProforma
-          ? 'Factura Proforma B2B para pedidos corporativos de lotes gourmet. Validez: 30 días naturales.<br>Cal Sardà · Carrer de la Marina, 237 · 08013 Barcelona · Tel: 93 245 67 89 · obrador@calsarda.com'
+          ? `Factura Proforma B2B para pedidos corporativos de lotes gourmet. Validez: 30 días naturales.<br>Cal Sardà · Carrer de la Marina, 237 · 08013 Barcelona · Tel: ${STORE_PHONE} · obrador@calsarda.com`
           : 'Documento válido como justificante y factura simplificada según el RD 1619/2012 de facturación.<br>Cal Sardà · Carrer de la Marina, 237 · 08013 Barcelona · Gràcies per la vostra confiança!'
       }
     </div>
@@ -1012,7 +1013,7 @@ export class InvoicingService {
       doc.text(legalNote, 14, 286);
       doc.text(`Página ${p} de ${totalPages}`, 196, 286, { align: 'right' });
       doc.text(
-        'Cal Sardà · Carrer de la Marina, 237 · 08013 Barcelona · Tel: +34 93 245 67 89 · obrador@calsarda.com',
+        `Cal Sardà · Carrer de la Marina, 237 · 08013 Barcelona · Tel: +34 ${STORE_PHONE} · obrador@calsarda.com`,
         14,
         290,
       );
