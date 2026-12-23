@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PLATFORM_ID } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_INITIAL_ORDERS,
   InMemoryOrdersRepository,
@@ -8,7 +10,7 @@ import {
   SupabaseOrdersRepository,
 } from './orders';
 import type { Order } from './orders';
-import type { SupabaseClient } from './supabase';
+import { SUPABASE_CLIENT, type SupabaseClient } from './supabase';
 
 function createMockSupabaseClient() {
   const ordersDb: any[] = [];
@@ -673,5 +675,119 @@ describe('SupabaseOrdersRepository', () => {
       expect(fetchedFromRepo?.items[0].realWeightGrams).toBe(240);
       expect(fetchedFromRepo?.items[0].price).toBe(30.0);
     });
+  });
+});
+
+describe('Persistencia de pedidos en el navegador', () => {
+  const STORAGE_KEY = 'cal-sarda-orders';
+
+  /** Crea un servicio nuevo, como ocurre al recargar la página. */
+  function loadPage(platform = 'browser'): OrdersService {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: platform },
+        { provide: SUPABASE_CLIENT, useValue: null },
+      ],
+    });
+    return TestBed.inject(OrdersService);
+  }
+
+  const submit = (service: OrdersService, name: string) =>
+    service.submitOrder({
+      customer: { name, email: 'cliente@example.com', phone: '600000000' },
+      items: [{ name: 'Fuet 200g', price: 10, quantity: 1 }],
+      fulfillment: 'pickup',
+    });
+
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('keeps submitted orders after reloading, newest first and before the samples', async () => {
+    const service = loadPage();
+    const first = await submit(service, 'Primero');
+    const second = await submit(service, 'Segundo');
+
+    const reloaded = loadPage();
+    const orders = await reloaded.getAllOrders();
+
+    expect(orders.slice(0, 2).map((o) => o.reference)).toEqual([second.reference, first.reference]);
+    expect(orders.length).toBe(DEFAULT_INITIAL_ORDERS.length + 2);
+    expect(await reloaded.getOrder(first.reference!)).toEqual(first);
+    const own = await reloaded.getOrdersByCustomerEmail('cliente@example.com');
+    expect(own.length).toBe(2);
+  });
+
+  it('keeps status and weighing changes after reloading, also on sample orders', async () => {
+    const service = loadPage();
+    const order = await submit(service, 'Cliente');
+    await service.updateOrderStatus(order.reference!, 'listo_recogida');
+    await service.updateOrderWeighing(order.reference!, 0, 220);
+    await service.updateOrderStatus('CS-2026-1042', 'cancelado');
+
+    const reloaded = loadPage();
+    const stored = await reloaded.getOrder(order.reference!);
+    expect(stored?.status).toBe('listo_recogida');
+    expect(stored?.total).toBe(11);
+    expect((await reloaded.getOrder('CS-2026-1042'))?.status).toBe('cancelado');
+    const orders = await reloaded.getAllOrders();
+    expect(orders.length).toBe(DEFAULT_INITIAL_ORDERS.length + 1);
+  });
+
+  it('does not lose orders placed from two open tabs', async () => {
+    const tabA = loadPage();
+    const tabB = loadPage();
+    const a = await submit(tabA, 'Pestaña A');
+    const b = await submit(tabB, 'Pestaña B');
+
+    const references = (await loadPage().getAllOrders()).map((o) => o.reference);
+    expect(references).toEqual(expect.arrayContaining([a.reference, b.reference]));
+  });
+
+  it('ignores corrupted data and keeps the valid orders', async () => {
+    const order = await submit(loadPage(), 'Válido');
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([null, 'texto', { reference: 'CS-2026-1' }, ...stored]),
+    );
+    const orders = await loadPage().getAllOrders();
+    expect(orders[0].reference).toBe(order.reference);
+    expect(orders.length).toBe(DEFAULT_INITIAL_ORDERS.length + 1);
+
+    localStorage.setItem(STORAGE_KEY, '{no es json');
+    expect((await loadPage().getAllOrders()).length).toBe(DEFAULT_INITIAL_ORDERS.length);
+  });
+
+  it('keeps the order during the session when the browser storage is full', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    const service = loadPage();
+    const order = await submit(service, 'Sin espacio');
+
+    expect((await service.getOrder(order.reference!))?.customer.name).toBe('Sin espacio');
+    expect((await service.getAllOrders())[0].reference).toBe(order.reference);
+  });
+
+  it('does not touch the browser storage on the server', async () => {
+    await submit(loadPage('server'), 'SSR');
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('does not mix up orders that have no id', async () => {
+    const service = loadPage();
+    const first = await submit(service, 'Primero');
+    const second = await submit(service, 'Segundo');
+    await service.updateOrderStatus(first.reference!, 'cancelado');
+
+    const byReference = (ref?: string) => service.allOrders().find((o) => o.reference === ref);
+    expect(byReference(first.reference)?.status).toBe('cancelado');
+    expect(byReference(second.reference)?.customer.name).toBe('Segundo');
+    expect(byReference(second.reference)?.status).toBe('confirmed');
+    expect(service.latestOrder()?.reference).toBe(second.reference);
   });
 });
