@@ -14,7 +14,7 @@ export class ContactPage {
     meta.updateTag({
       name: 'description',
       content:
-        'Contacta con Cal Sardà, tienda de productos gourmet en la calle Marina, 237, Barcelona. Teléfono 932 32 55 08.',
+        'Contacta con Cal Sardà, tienda de productos gourmet en la calle Marina, 237, Barcelona. Teléfono 93 232 55 08.',
     });
   }
 }

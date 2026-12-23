@@ -527,7 +527,7 @@
             </h3>
             @if (order.fulfillment === 'pickup') {
               <p><strong>Carrer de Marina, 237</strong>, 08013 Barcelona</p>
-              <p class="modal-muted-text">Horario: Lu-Sá 9:00-14:00 y 17:00-20:30</p>
+              <p class="modal-muted-text">{{ i18n.t('checkout.pickup_hours') }}</p>
             } @else {
               <p>
                 <strong>{{ order.customer.address }}</strong>
