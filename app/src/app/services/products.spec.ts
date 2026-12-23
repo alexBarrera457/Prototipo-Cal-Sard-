@@ -175,24 +175,47 @@ describe('ProductsService', () => {
 
       expect(isGlutenFree(dietaryProducts[0])).toBe(true);
       expect(isGlutenFree(dietaryProducts[1])).toBe(false);
-      expect(isGlutenFree(dietaryProducts[2])).toBe(true);
+      // Sin alérgenos declarados no se puede afirmar que sea apto
+      expect(isGlutenFree(dietaryProducts[2])).toBe(false);
 
       expect(isLactoseFree(dietaryProducts[0])).toBe(false);
       expect(isLactoseFree(dietaryProducts[1])).toBe(true);
-      expect(isLactoseFree(dietaryProducts[2])).toBe(true);
+      expect(isLactoseFree(dietaryProducts[2])).toBe(false);
 
       const glutenFreeOnly = service.filterAndSort(dietaryProducts, { glutenFreeOnly: true });
-      expect(glutenFreeOnly.map((p) => p.number)).toEqual(['D1', 'D3']);
+      expect(glutenFreeOnly.map((p) => p.number)).toEqual(['D1']);
 
       const lactoseFreeOnly = service.filterAndSort(dietaryProducts, { lactoseFreeOnly: true });
-      expect(lactoseFreeOnly.map((p) => p.number)).toEqual(['D2', 'D3']);
+      expect(lactoseFreeOnly.map((p) => p.number)).toEqual(['D2']);
 
       const both = service.filterAndSort(dietaryProducts, {
         glutenFreeOnly: true,
         lactoseFreeOnly: true,
       });
-      expect(both.map((p) => p.number)).toEqual(['D3']);
+      expect(both).toEqual([]);
     });
+
+    it('never claims a product is gluten-free or lactose-free without declared allergens', async () => {
+      const catalog = await service.getProducts();
+      const undeclared = catalog.filter((p) => !p.allergens || p.allergens.length === 0);
+
+      expect(undeclared.length).toBeGreaterThan(0);
+      expect(undeclared.some((p) => isGlutenFree(p) || isLactoseFree(p))).toBe(false);
+    });
+
+    it.each(['Gluten', 'Blat', 'Ordi', 'Sègol', 'Espelta', 'Avena', 'Civada', 'Trazas de trigo'])(
+      'does not consider a product with "%s" gluten-free',
+      (allergen) => {
+        expect(isGlutenFree({ ...mockProducts[0], allergens: [allergen] })).toBe(false);
+      },
+    );
+
+    it.each(['Lácteos', 'Làctics', 'Lactosa', 'Leche', 'Llet'])(
+      'does not consider a product with "%s" lactose-free',
+      (allergen) => {
+        expect(isLactoseFree({ ...mockProducts[0], allergens: [allergen] })).toBe(false);
+      },
+    );
 
     it('supports search with limit', async () => {
       const results = await service.search('cafe', 2);

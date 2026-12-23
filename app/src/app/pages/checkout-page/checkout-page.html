@@ -546,12 +546,14 @@
                           <span class="slot-period-tag">{{ getSlotPeriodLabel(slot.period) }}</span>
                           <span
                             class="slot-badge"
-                            [class.badge-limited]="slot.statusBadge === 'limited'"
+                            [class.badge-limited]="slot.available && slot.statusBadge === 'limited'"
                           >
                             {{
-                              slot.statusBadge === 'limited'
-                                ? i18n.t('checkout.slot_limited')
-                                : i18n.t('checkout.slot_available')
+                              !slot.available
+                                ? i18n.t('checkout.slot_unavailable')
+                                : slot.statusBadge === 'limited'
+                                  ? i18n.t('checkout.slot_limited')
+                                  : i18n.t('checkout.slot_available')
                             }}
                           </span>
                         </div>

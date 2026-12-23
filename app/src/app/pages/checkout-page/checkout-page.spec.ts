@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckoutPage } from './checkout-page';
 import { CART_STORAGE_ADAPTER, CartService, InMemoryCartAdapter } from '../../services/cart';
 import { AuthService } from '../../services/auth';
@@ -652,6 +652,67 @@ describe('CheckoutPage', () => {
     expect(order).toBeTruthy();
     expect(order?.scheduledDate).toBe(tuesday);
     expect(order?.scheduledTimeSlot).toBe('12:00 - 14:00');
+  });
+
+  describe('time slot availability by date', () => {
+    const TODAY = '2026-12-23';
+    const TOMORROW = '2026-12-24';
+    const slotIds = () =>
+      component
+        .availableTimeSlots()
+        .filter((s) => s.available)
+        .map((s) => s.id);
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date(2026, 11, 23, 15, 40), toFake: ['Date'] });
+      component.fulfillment = 'pickup';
+      component.onSlotDateChange(TODAY);
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('recalculates the slots when the date changes', () => {
+      expect(slotIds()).toEqual(['17:00 - 19:00', '19:00 - 20:30']);
+
+      component.onSlotDateChange(TOMORROW);
+      expect(slotIds().length).toBe(4);
+
+      component.onSlotDateChange('2026-12-27');
+      expect(slotIds()).toEqual([]);
+
+      component.onSlotDateChange(TODAY);
+      expect(slotIds()).toEqual(['17:00 - 19:00', '19:00 - 20:30']);
+    });
+
+    it('enables the morning chip in the page for another day', async () => {
+      const morning = () =>
+        fixture.nativeElement.querySelector('#slot-chip-morning') as HTMLButtonElement;
+      const input = fixture.nativeElement.querySelector('#checkout-slot-date') as HTMLInputElement;
+      const pick = async (date: string) => {
+        input.value = date;
+        input.dispatchEvent(new Event('input'));
+        input.dispatchEvent(new Event('change'));
+        await fixture.whenStable();
+      };
+
+      await pick(TODAY);
+      expect(morning().disabled).toBe(true);
+      expect(morning().textContent).toContain('No disponible');
+
+      await pick(TOMORROW);
+      expect(morning().disabled).toBe(false);
+      expect(morning().textContent).not.toContain('No disponible');
+    });
+
+    it('rejects a slot that is no longer available when the page has been left open', () => {
+      component.selectTimeSlot('17:00 - 19:00');
+      component.validate();
+      expect(component.errors().slotTime).toBeUndefined();
+
+      vi.setSystemTime(new Date(2026, 11, 23, 16, 30));
+      component.validate();
+      expect(component.errors().slotTime).toContain('ya no está disponible');
+    });
   });
 
   it('adapts minimum lead time depending on fulfillment method (#65)', () => {
