@@ -140,7 +140,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 300px;
+  min-width: min(300px, 100%);
   flex: 1;
 }
 
@@ -179,6 +179,7 @@
 
 .filter-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -191,6 +192,7 @@
 
 .filter-pills {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
 }
 
