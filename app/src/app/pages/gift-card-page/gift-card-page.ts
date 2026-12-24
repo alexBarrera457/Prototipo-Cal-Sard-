@@ -32,6 +32,7 @@ export class GiftCardPage {
   dedication = '';
 
   // Estado de compra
+  readonly purchasing = signal<boolean>(false);
   readonly isPurchased = signal<boolean>(false);
   readonly createdCard = signal<GiftCardRecord | null>(null);
 
@@ -100,23 +101,34 @@ export class GiftCardPage {
     }
   }
 
-  submitPurchase(): void {
+  async submitPurchase(): Promise<void> {
+    if (this.purchasing()) return;
     if (!this.recipientName.trim() || !this.recipientEmail.trim() || !this.senderName.trim()) {
       this.showToast(this.i18n.phrase('Por favor, completa los campos obligatorios (*).'));
       return;
     }
 
-    const card = this.giftCardsService.createGiftCard({
-      amount: this.currentAmount(),
-      senderName: this.senderName,
-      senderEmail: this.senderEmail || undefined,
-      recipientName: this.recipientName,
-      recipientEmail: this.recipientEmail,
-      dedication: this.dedication || undefined,
-      deliveryDate: this.deliveryDate || undefined,
-    });
+    this.purchasing.set(true);
+    try {
+      const card = await this.giftCardsService.createGiftCard({
+        amount: this.currentAmount(),
+        senderName: this.senderName,
+        senderEmail: this.senderEmail || undefined,
+        recipientName: this.recipientName,
+        recipientEmail: this.recipientEmail,
+        dedication: this.dedication || undefined,
+        deliveryDate: this.deliveryDate || undefined,
+      });
+      this.createdCard.set(card);
+    } catch {
+      this.showToast(
+        this.i18n.phrase('No se ha podido emitir la tarjeta regalo. Inténtalo de nuevo.'),
+      );
+      return;
+    } finally {
+      this.purchasing.set(false);
+    }
 
-    this.createdCard.set(card);
     this.isPurchased.set(true);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -131,7 +143,7 @@ export class GiftCardPage {
     this.dedication = '';
   }
 
-  checkBalance(): void {
+  async checkBalance(): Promise<void> {
     const code = this.checkCodeInput.trim().toUpperCase();
     if (!code) {
       this.balanceCheckResult.set({
@@ -143,7 +155,7 @@ export class GiftCardPage {
       return;
     }
 
-    const res = this.giftCardsService.checkBalance(code);
+    const res = await this.giftCardsService.checkBalance(code);
     this.balanceCheckResult.set({
       checked: true,
       valid: res.valid,

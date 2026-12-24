@@ -76,7 +76,9 @@ before(async () => {
 after(() => db.close());
 
 beforeEach(async () => {
-  await db.exec('delete from public.orders; delete from auth.users;');
+  await db.exec(
+    'delete from public.orders; delete from public.gift_cards; delete from auth.users;',
+  );
   await signUp(ANA, { name: 'Ana' });
   await signUp(BRU, { name: 'Bru' });
   await signUp(ADMIN, { name: 'Admin' });
@@ -166,4 +168,71 @@ test('only administrators can update orders', async () => {
   assert.equal((await asAnon(update, [order.id])).length, 0);
   assert.equal((await as(ANA, update, [order.id])).length, 0);
   assert.equal((await as(ADMIN, update, [order.id])).length, 1);
+});
+
+const CARD = 'REGAL-CS-TEST';
+const INSERT_CARD = `insert into public.gift_cards
+  (code, initial_balance, current_balance, sender_name, sender_email, recipient_name, recipient_email)
+  values ($1, $2, $3, 'Pau', 'pau@example.com', 'Núria', 'nuria@example.com')`;
+const REDEEM = 'select * from public.redeem_gift_card($1, $2)';
+const issueCard = () => asAnon(INSERT_CARD, [CARD, 50, 50]);
+const cardRow = async () =>
+  (
+    await db.query('select current_balance, is_active from public.gift_cards where code = $1', [
+      CARD,
+    ])
+  ).rows[0];
+
+test('only administrators can list gift cards', async () => {
+  await issueCard();
+  assert.deepEqual(await asAnon('select * from public.gift_cards'), []);
+  assert.deepEqual(await as(ANA, 'select * from public.gift_cards'), []);
+  assert.equal((await as(ADMIN, 'select * from public.gift_cards')).length, 1);
+});
+
+test('only administrators can edit a gift card directly', async () => {
+  await issueCard();
+  const update = 'update public.gift_cards set current_balance = 999 where true returning code';
+  assert.equal((await asAnon(update)).length, 0);
+  assert.equal((await as(ANA, update)).length, 0);
+  assert.equal((await cardRow()).current_balance, '50.00');
+  assert.equal((await as(ADMIN, update)).length, 1);
+});
+
+test('new gift cards start active with their full, real balance', async () => {
+  await assert.rejects(asAnon(INSERT_CARD, [CARD, 10, 500]), /row-level security/);
+  await assert.rejects(asAnon(INSERT_CARD, [CARD, 5, 5]), /row-level security/);
+  await assert.rejects(asAnon(INSERT_CARD, [CARD, 'NaN', 'NaN']), /row-level security/);
+  await issueCard();
+  assert.deepEqual(await cardRow(), { current_balance: '50.00', is_active: true });
+});
+
+test('whoever holds the code can check the card, without seeing any email', async () => {
+  await issueCard();
+  const check = 'select * from public.check_gift_card($1)';
+  const [card] = await asAnon(check, [` ${CARD.toLowerCase()} `]);
+  assert.equal(card.current_balance, '50.00');
+  assert.equal(card.recipient_name, 'Núria');
+  assert.ok(!JSON.stringify(card).includes('@'));
+  assert.deepEqual(await asAnon(check, ['REGAL-CS-NOPE']), []);
+  assert.deepEqual(await asAnon(check, ['%']), []);
+});
+
+test('redeeming subtracts the balance and never more than what is left', async () => {
+  await issueCard();
+  assert.deepEqual(await asAnon(REDEEM, [CARD, 20]), [{ remaining_balance: '30.00' }]);
+  assert.deepEqual(await as(ANA, REDEEM, [CARD, 35]), []);
+  assert.equal((await cardRow()).current_balance, '30.00');
+  assert.deepEqual(await asAnon(REDEEM, [CARD, 30]), [{ remaining_balance: '0.00' }]);
+  assert.deepEqual(await cardRow(), { current_balance: '0.00', is_active: false });
+});
+
+test('redeeming cannot raise a balance nor use an inactive card', async () => {
+  await issueCard();
+  for (const amount of [-10, 0, 0.001, 'NaN', null]) {
+    assert.deepEqual(await asAnon(REDEEM, [CARD, amount]), []);
+  }
+  await db.query('update public.gift_cards set is_active = false');
+  assert.deepEqual(await asAnon(REDEEM, [CARD, 10]), []);
+  assert.equal((await cardRow()).current_balance, '50.00');
 });

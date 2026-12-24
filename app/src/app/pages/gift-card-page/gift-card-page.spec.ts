@@ -73,7 +73,7 @@ describe('GiftCardPage (#64)', () => {
     expect(component.isPurchased()).toBe(false);
   });
 
-  it('successfully creates digital gift card when form is valid', () => {
+  it('successfully creates digital gift card when form is valid', async () => {
     component.senderName = 'Montserrat Sardà';
     component.senderEmail = 'montse@calsarda.cat';
     component.recipientName = 'Jordi Pujadas';
@@ -81,7 +81,7 @@ describe('GiftCardPage (#64)', () => {
     component.dedication = 'Moltes felicitats pel teu aniversari!';
     component.selectPreset(75);
 
-    component.submitPurchase();
+    await component.submitPurchase();
 
     expect(component.isPurchased()).toBe(true);
     const card = component.createdCard();
@@ -90,7 +90,7 @@ describe('GiftCardPage (#64)', () => {
     expect(card?.currentBalance).toBe(75);
     expect(card?.senderName).toBe('Montserrat Sardà');
     expect(card?.recipientName).toBe('Jordi Pujadas');
-    expect(card?.code).toMatch(/^REGAL-CS-\d{4}$/);
+    expect(card?.code).toMatch(/^REGAL-CS-/);
 
     // Verify resetPurchase resets state
     component.resetPurchase();
@@ -99,22 +99,36 @@ describe('GiftCardPage (#64)', () => {
     expect(component.recipientName).toBe('');
   });
 
-  it('handles balance check for empty, valid, and invalid codes', () => {
+  it('does not show a code when the card could not be stored', async () => {
+    vi.spyOn(giftCardsService, 'createGiftCard').mockRejectedValue(new Error('offline'));
+    component.senderName = 'A';
+    component.recipientName = 'B';
+    component.recipientEmail = 'b@example.com';
+
+    await component.submitPurchase();
+
+    expect(component.isPurchased()).toBe(false);
+    expect(component.createdCard()).toBeNull();
+    expect(component.toastMessage()).toContain('No se ha podido emitir');
+    expect(component.purchasing()).toBe(false);
+  });
+
+  it('handles balance check for empty, valid, and invalid codes', async () => {
     // Empty code
     component.checkCodeInput = '   ';
-    component.checkBalance();
+    await component.checkBalance();
     expect(component.balanceCheckResult().checked).toBe(true);
     expect(component.balanceCheckResult().valid).toBe(false);
 
     // Invalid code
     component.checkCodeInput = 'CODIGO-NO-EXISTE';
-    component.checkBalance();
+    await component.checkBalance();
     expect(component.balanceCheckResult().valid).toBe(false);
     expect(component.balanceCheckResult().balance).toBe(0);
 
     // Valid preset code
     component.checkCodeInput = 'REGAL-CS-50';
-    component.checkBalance();
+    await component.checkBalance();
     expect(component.balanceCheckResult().valid).toBe(true);
     expect(component.balanceCheckResult().balance).toBe(50);
     expect(component.balanceCheckResult().card?.recipientName).toBe('Client Fidel');

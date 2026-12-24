@@ -191,9 +191,9 @@ describe('Textos en catalán', () => {
     expect(names).toContain('Lote gourmet clásico');
   });
 
-  it('da los avisos de tarjeta regalo en el idioma activo', () => {
+  it('da los avisos de tarjeta regalo en el idioma activo', async () => {
     const i18n = TestBed.inject(I18nService);
-    const { message } = TestBed.inject(GiftCardsService).checkBalance('NO-EXISTE');
+    const { message } = await TestBed.inject(GiftCardsService).checkBalance('NO-EXISTE');
     i18n.setLanguage('es');
     expect(i18n.phrase(message!)).toBe('Tarjeta regalo no encontrada o inexistente.');
     i18n.setLanguage('ca');

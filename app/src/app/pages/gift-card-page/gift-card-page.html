@@ -191,7 +191,12 @@
                 type="submit"
                 class="btn-submit-purchase"
                 id="btn-purchase-gift-card"
-                [disabled]="!recipientName.trim() || !recipientEmail.trim() || !senderName.trim()"
+                [disabled]="
+                  purchasing() ||
+                  !recipientName.trim() ||
+                  !recipientEmail.trim() ||
+                  !senderName.trim()
+                "
               >
                 {{ i18n.t('gift_card.btn_purchase') }} · {{ formatCurrency(currentAmount()) }}
               </button>

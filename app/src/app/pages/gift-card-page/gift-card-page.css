@@ -442,11 +442,13 @@
 
 .code-pill {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem;
 }
 
 .code-pill code {
+  overflow-wrap: anywhere;
   font-size: 1.35rem;
   font-weight: 800;
   background: #ffffff;
