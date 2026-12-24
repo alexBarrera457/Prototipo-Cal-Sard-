@@ -1,7 +1,7 @@
 <div class="custom-lots-container">
   <!-- Cabecera de Página -->
   <header class="lots-header">
-    <nav class="lots-breadcrumb" aria-label="Migas de pan">
+    <nav class="lots-breadcrumb" [attr.aria-label]="i18n.phrase('Migas de pan')">
       <a [routerLink]="['/']">{{ i18n.currentLang() === 'ca' ? 'Inici' : 'Inicio' }}</a>
       <span>/</span>
       <a [routerLink]="['/lotes-y-cestas-gourmet']">{{
@@ -26,7 +26,7 @@
     </div>
 
     <!-- Stepper de Pasos -->
-    <nav class="steps-nav" aria-label="Pasos de configuración">
+    <nav class="steps-nav" [attr.aria-label]="i18n.phrase('Pasos de configuración')">
       <button
         type="button"
         class="step-item"
@@ -111,7 +111,11 @@
               </div>
 
               <div class="packaging-media">
-                <img [src]="pkg.image" [alt]="pkg.name" loading="lazy" />
+                <img
+                  [src]="pkg.image"
+                  [alt]="i18n.currentLang() === 'ca' ? pkg.nameCa : pkg.name"
+                  loading="lazy"
+                />
               </div>
 
               <div class="packaging-info">
@@ -174,7 +178,11 @@
         </div>
 
         <!-- Filtros por Familia -->
-        <div class="sections-filter-bar" role="tablist" aria-label="Filtrar por sección">
+        <div
+          class="sections-filter-bar"
+          role="tablist"
+          [attr.aria-label]="i18n.phrase('Filtrar por sección')"
+        >
           <button
             type="button"
             class="filter-chip"
@@ -467,7 +475,10 @@
   </main>
 
   <!-- Barra Fija Inferior (Sticky Bar) -->
-  <aside class="sticky-lot-bar" aria-label="Resumen flotante del lote a medida">
+  <aside
+    class="sticky-lot-bar"
+    [attr.aria-label]="i18n.phrase('Resumen flotante del lote a medida')"
+  >
     <div class="sticky-bar-inner">
       <div class="sticky-lot-summary">
         <span class="sticky-pkg-name">

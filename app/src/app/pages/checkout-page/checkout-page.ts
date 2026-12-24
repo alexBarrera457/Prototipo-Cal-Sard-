@@ -447,7 +447,19 @@ export class CheckoutPage implements OnInit {
 
     const result = this.couponsService.validateCoupon(code, this.cartService.getTotal());
     if (!result.valid) {
-      this.couponError.set(result.error || 'El cupó no és vàlid.');
+      const { coupon } = result;
+      const isBelowMinimum = !!coupon && this.cartService.getTotal() < coupon.minPurchase;
+      this.couponError.set(
+        isBelowMinimum && result.error?.startsWith('Este cupón requiere')
+          ? this.i18n.phrase(
+              'Este cupón requiere una compra mínima de {minimum} € (subtotal actual: {subtotal} €).',
+              {
+                minimum: coupon.minPurchase.toFixed(2),
+                subtotal: this.cartService.getTotal().toFixed(2),
+              },
+            )
+          : result.error || 'El cupón introducido no es válido o no existe.',
+      );
       return;
     }
 

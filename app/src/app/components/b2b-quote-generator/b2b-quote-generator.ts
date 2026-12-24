@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '../../services/i18n';
+import { BRAND_CA } from '../../i18n/brand-ca';
 import { AuthService } from '../../services/auth';
 import { OrdersService, type Order } from '../../services/orders';
 import { InvoicingService, round2 } from '../../services/invoicing';
@@ -40,7 +41,7 @@ export const CORPORATE_LOTS: CorporateLotOption[] = [
       'Cava Brut Nature D.O.',
       'Turrón blando obrador',
       'Jamón ibérico',
-      'Neules artesanes',
+      'Barquillos artesanos',
     ],
   },
   {
@@ -125,6 +126,11 @@ export class B2bQuoteGeneratorComponent {
         this.city = user.fiscalData.city || '';
       }
     }
+  }
+
+  /** Traduce un texto fijo. Los lotes se guardan siempre con su nombre original. */
+  tr(text: string, params?: Record<string, string | number>): string {
+    return this.i18n.phrase(text, params, BRAND_CA);
   }
 
   selectLot(lot: CorporateLotOption): void {

@@ -1,5 +1,15 @@
-import { Component, DestroyRef, Inject, PLATFORM_ID, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Inject,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { BRAND_CA } from '../../i18n/brand-ca';
+import { I18nService } from '../../services/i18n';
 
 type HistoryBookPage = {
   title: string;
@@ -13,7 +23,9 @@ type HistoryBookPage = {
   styleUrl: './history-book.css',
 })
 export class HistoryBookComponent {
-  readonly pages: HistoryBookPage[] = [
+  private readonly i18n = inject(I18nService);
+
+  private readonly originalPages: HistoryBookPage[] = [
     {
       title: 'La lechería, la tienda de bacalao y el café de los años 30',
       paragraphs: [
@@ -50,10 +62,10 @@ export class HistoryBookComponent {
       ],
     },
     {
-      title: 'La renovación manteniendo la essencia del antiguo «colmado»',
+      title: 'La renovación manteniendo la esencia del antiguo «colmado»',
       paragraphs: [
         'No es hasta el 2016 que Marta Izquierdo Sardà, bisnieta de Jaume Sardà Fontoba, impulsa una nueva reforma para adaptarse a los cambios del barrio y a las nuevas necesidades de los vecinos. Se renueva manteniendo la esencia del antiguo colmado y la relación de proximidad con la clientela más fiel pero ampliando la oferta a nuevos productos.',
-        'Todo y los cambios, el trato de proximidad y confianza que las 4 generaciones de mujeres de la familia han ofrecido a sus clientes se ha mantenido siempre inalterable a Cal Sardà.',
+        'A pesar de los cambios, el trato de proximidad y confianza que las 4 generaciones de mujeres de la familia han ofrecido a sus clientes se ha mantenido siempre inalterable en Cal Sardà.',
       ],
       images: [
         {
@@ -67,6 +79,14 @@ export class HistoryBookComponent {
       ],
     },
   ];
+
+  private readonly localizedPages = computed(() =>
+    this.i18n.localize(this.originalPages, BRAND_CA),
+  );
+
+  get pages(): HistoryBookPage[] {
+    return this.localizedPages();
+  }
 
   currentPage = 0;
   readonly currentPhoto = signal(0);
@@ -97,6 +117,11 @@ export class HistoryBookComponent {
       this.clearPhotoRotation();
       this.clearPhotoAnimationTimeout();
     });
+  }
+
+  /** Traduce un texto fijo de la plantilla. */
+  tr(text: string, params?: Record<string, string | number>): string {
+    return this.i18n.phrase(text, params, BRAND_CA);
   }
 
   showPage(index: number): void {

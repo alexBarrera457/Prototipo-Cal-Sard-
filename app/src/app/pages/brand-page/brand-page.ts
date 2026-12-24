@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
@@ -6,6 +6,8 @@ import { HistoryBookComponent } from '../../components/history-book/history-book
 import { B2bQuoteGeneratorComponent } from '../../components/b2b-quote-generator/b2b-quote-generator';
 import { CartService } from '../../services/cart';
 import { I18nService } from '../../services/i18n';
+import { BRAND_CA } from '../../i18n/brand-ca';
+import { PHRASES_CA } from '../../i18n/phrases-ca';
 import { NewsletterService } from '../../services/newsletter';
 import type { Product } from '@cal-sarda/domain';
 
@@ -37,6 +39,9 @@ export type PageDefinition = {
     fragment?: string;
   };
 };
+
+/** Textos propios de estas páginas más los comunes, como los nombres de los lotes. */
+const PAGE_PHRASES_CA = { ...PHRASES_CA, ...BRAND_CA };
 
 @Component({
   selector: 'app-brand-page',
@@ -76,14 +81,20 @@ export class BrandPage {
     );
   }
 
-  get page(): PageDefinition {
+  private readonly currentPage = computed<PageDefinition>(() => {
     const slug = this.pageSlug();
-    const base = this.pages[slug] ?? this.pages['historia'];
-    if (this.i18n.currentLang() === 'ca') {
-      const overrides = this.pagesCaOverrides[slug] ?? {};
-      return { ...base, ...overrides };
-    }
-    return base;
+    const page = this.i18n.localize(this.pages[slug] ?? this.pages['historia'], PAGE_PHRASES_CA);
+    const overrides = this.i18n.currentLang() === 'ca' ? this.pagesCaOverrides[slug] : undefined;
+    return { ...page, ...overrides };
+  });
+
+  get page(): PageDefinition {
+    return this.currentPage();
+  }
+
+  /** Traduce un texto fijo de la plantilla. */
+  tr(text: string, params?: Record<string, string | number>): string {
+    return this.i18n.phrase(text, params, PAGE_PHRASES_CA);
   }
 
   private readonly pages: Record<string, PageDefinition> = {
@@ -739,10 +750,6 @@ export class BrandPage {
       intro:
         'Cal Sardà selecciona productes gurmet i especialitats de diferents indrets. Pregunta’ns a la botiga per l’origen i la disponibilitat de cada producte.',
       highlight: 'Consulta l’origen i la disponibilitat de cada producte.',
-      cta: {
-        label: 'Anar a l’inici',
-        route: '/',
-      },
     },
     'lots-per-a-empreses': {
       eyebrow: 'Lots per a empreses',
@@ -775,46 +782,6 @@ export class BrandPage {
       cta: {
         label: 'Escriu-nos si tens més dubtes',
         route: '/contacto',
-      },
-    },
-    'avis-legal': {
-      eyebrow: 'Avís legal',
-      title: 'Informació legal sobre el lloc web de Cal Sardà.',
-      intro: 'Condicions i informació d’acord amb la legislació vigent.',
-      highlight: 'Informació legal transparent.',
-      cta: {
-        label: 'Inici',
-        route: '/',
-      },
-    },
-    'politica-de-privacitat': {
-      eyebrow: 'Política de privacitat',
-      title: 'El tractament de les teves dades a Cal Sardà.',
-      intro: 'Tractem les dades personals amb la màxima confidencialitat i segons el RGPD.',
-      highlight: 'Privacitat i protecció de dades garantides.',
-      cta: {
-        label: 'Inici',
-        route: '/',
-      },
-    },
-    'politica-de-cookies': {
-      eyebrow: 'Política de cookies',
-      title: 'Ús de cookies al nostre lloc web.',
-      intro: 'Informació sobre les cookies que fem servir i com gestionar les teves preferències.',
-      highlight: 'Transparència en l’ús de cookies.',
-      cta: {
-        label: 'Inici',
-        route: '/',
-      },
-    },
-    'condicions-generals': {
-      eyebrow: 'Condicions generals',
-      title: 'Termes i condicions de compra i ús.',
-      intro: 'Coneix els termes aplicables a les teves consultes i encàrrecs.',
-      highlight: 'Condicions clares per a la teva tranquil·litat.',
-      cta: {
-        label: 'Inici',
-        route: '/',
       },
     },
     'mapa-web': {
@@ -878,7 +845,10 @@ export class BrandPage {
   }
 
   addGiftLotToCart(product: GiftLotProduct): void {
-    this.cartService.addToCart(product.name, product.price, 1, product.slug, product.image);
+    // La cesta y el pedido guardan siempre el nombre original; solo se traduce al mostrarlo.
+    const original =
+      this.pages[this.pageSlug()]?.giftLots?.find((lot) => lot.slug === product.slug) ?? product;
+    this.cartService.addToCart(original.name, original.price, 1, original.slug, original.image);
     this.lastAddedGiftLotSlug = product.slug;
   }
 

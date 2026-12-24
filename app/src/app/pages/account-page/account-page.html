@@ -38,14 +38,18 @@
             </p>
             <p>
               • Admin: <code>admin&#64;calsarda.com</code> / <code>admin1930</code><br />
-              • Cliente: <code>cliente&#64;calsarda.com</code> / <code>cliente1930</code>
+              • {{ i18n.currentLang() === 'ca' ? 'Client' : 'Cliente' }}:
+              <code>cliente&#64;calsarda.com</code> / <code>cliente1930</code>
             </p>
           </div>
         </div>
       }
     </section>
 
-    <section class="login-card" aria-label="Área de usuario o formulario de inicio de sesión">
+    <section
+      class="login-card"
+      [attr.aria-label]="i18n.phrase('Área de usuario o formulario de inicio de sesión')"
+    >
       @if (auth.currentUser(); as user) {
         <div class="user-dashboard" role="region" aria-labelledby="user-dashboard-title">
           <!-- Cabecera de usuario -->
@@ -96,7 +100,7 @@
           }
 
           <!-- Pestañas de navegación del área privada -->
-          <nav class="account-tabs" aria-label="Pestañas de la cuenta">
+          <nav class="account-tabs" [attr.aria-label]="i18n.phrase('Pestañas de la cuenta')">
             <button
               type="button"
               class="account-tab-btn"
@@ -190,7 +194,7 @@
               @if (loadingOrders()) {
                 <div class="orders-loading">
                   <span class="spinner" aria-hidden="true"></span>
-                  <p>Cargando tus pedidos...</p>
+                  <p>{{ i18n.phrase('Cargando tus pedidos...') }}</p>
                 </div>
               } @else if (customerOrders().length === 0) {
                 <div class="orders-empty-state">
@@ -198,7 +202,7 @@
                   <h4>{{ i18n.t('account.orders_empty_title') }}</h4>
                   <p>{{ i18n.t('account.orders_empty_desc') }}</p>
                   <a [routerLink]="['/tienda-online']" class="btn-shop-cta">
-                    Visitar la tienda online →
+                    {{ i18n.phrase('Visitar la tienda online →') }}
                   </a>
                 </div>
               } @else {
@@ -211,7 +215,7 @@
                       <!-- Cabecera del pedido -->
                       <header class="order-card-header">
                         <div class="order-id-group">
-                          <span class="order-ref-label">REFERENCIA</span>
+                          <span class="order-ref-label">{{ i18n.phrase('REFERENCIA') }}</span>
                           <strong class="order-ref">{{ order.reference }}</strong>
                           @if (order.createdAt) {
                             <time class="order-date"
@@ -225,11 +229,15 @@
                             class="fulfillment-chip"
                             [class.chip-delivery]="order.fulfillment === 'delivery'"
                           >
-                            {{ order.fulfillment === 'delivery' ? '🚚 Domicilio' : '🏪 Recogida' }}
+                            {{
+                              order.fulfillment === 'delivery'
+                                ? '🚚 ' + i18n.phrase('Domicilio')
+                                : '🏪 ' + i18n.phrase('Recogida')
+                            }}
                           </span>
-                          <span class="status-badge status-{{ order.status }}">
-                            {{ order.status }}
-                          </span>
+                          <span class="status-badge status-{{ order.status }}">{{
+                            getStatusLabel(order.status)
+                          }}</span>
                         </div>
                       </header>
 
@@ -246,14 +254,18 @@
                             font-size: 13px;
                           "
                         >
-                          <strong>📅 Cita concertada:</strong> {{ order.scheduledDate }}
+                          <strong>📅 {{ i18n.phrase('Cita concertada:') }}</strong>
+                          {{ order.scheduledDate }}
                           {{ order.scheduledTimeSlot ? '· ⏰ ' + order.scheduledTimeSlot : '' }}
                         </div>
                       }
 
                       <!-- Línea de tiempo visual del pedido -->
                       @if (order.status !== 'cancelado') {
-                        <div class="order-timeline" aria-label="Progreso del encargo">
+                        <div
+                          class="order-timeline"
+                          [attr.aria-label]="i18n.phrase('Progreso del encargo')"
+                        >
                           <div
                             class="timeline-step"
                             [class.step-active]="getOrderStep(order.status) >= 1"
@@ -342,7 +354,7 @@
                                 type="button"
                                 class="btn-copy-pin"
                                 (click)="copyPickupCode(getPickupPin(order))"
-                                title="Copiar código PIN para el mostrador"
+                                [title]="i18n.phrase('Copiar código PIN para el mostrador')"
                               >
                                 📋
                               </button>
@@ -405,7 +417,14 @@
                       <div class="order-items-preview">
                         <div class="items-summary-bar">
                           <span class="items-count-text">
-                            <strong>{{ order.items.length }}</strong> productos incluidos
+                            {{
+                              i18n.phrase(
+                                order.items.length === 1
+                                  ? '{count} producto incluido'
+                                  : '{count} productos incluidos',
+                                { count: order.items.length }
+                              )
+                            }}
                           </span>
 
                           <button
@@ -416,8 +435,8 @@
                           >
                             {{
                               expandedOrderRef() === order.reference
-                                ? 'Ocultar detalle ▲'
-                                : 'Ver productos ▼'
+                                ? i18n.phrase('Ocultar detalle ▲')
+                                : i18n.phrase('Ver productos ▼')
                             }}
                           </button>
                         </div>
@@ -427,8 +446,8 @@
                             <table>
                               <thead>
                                 <tr>
-                                  <th>Producto</th>
-                                  <th style="text-align: center">Cant.</th>
+                                  <th>{{ i18n.phrase('Producto') }}</th>
+                                  <th style="text-align: center">{{ i18n.phrase('Cant.') }}</th>
                                   <th style="text-align: right">Total</th>
                                 </tr>
                               </thead>
@@ -437,7 +456,7 @@
                                   <tr>
                                     <td>
                                       <div class="order-item-with-fav">
-                                        <span>{{ it.name }}</span>
+                                        <span>{{ i18n.phrase(it.name) }}</span>
                                         @if (it.productNumber) {
                                           <button
                                             type="button"
@@ -447,8 +466,8 @@
                                             "
                                             [title]="
                                               favoritesService.isFavorite(it.productNumber)
-                                                ? 'En tus favoritos'
-                                                : 'Añadir a tus favoritos'
+                                                ? i18n.phrase('En tus favoritos')
+                                                : i18n.phrase('Añadir a tus favoritos')
                                             "
                                             (click)="toggleOrderFavorite(it.productNumber)"
                                           >
@@ -471,7 +490,8 @@
                             </table>
                             @if (order.notes) {
                               <div class="order-notes-box">
-                                <strong>Notas:</strong> <em>«{{ order.notes }}»</em>
+                                <strong>{{ i18n.phrase('Notas:') }}</strong>
+                                <em>«{{ order.notes }}»</em>
                               </div>
                             }
                           </div>
@@ -481,7 +501,7 @@
                       <!-- Pie de tarjeta: Total y Acciones (Repetir + Factura) -->
                       <footer class="order-card-footer">
                         <div class="order-total-block">
-                          <span class="total-label">Total del encargo:</span>
+                          <span class="total-label">{{ i18n.phrase('Total del encargo:') }}</span>
                           <strong class="order-total-val">{{ formatCurrency(order.total) }}</strong>
                         </div>
 
@@ -490,7 +510,7 @@
                             type="button"
                             class="btn-order-action btn-reorder"
                             (click)="reorder(order)"
-                            title="Añadir los productos de este pedido a la cesta"
+                            [title]="i18n.phrase('Añadir los productos de este pedido a la cesta')"
                           >
                             <span>🔄</span>
                             <span>{{ i18n.t('account.reorder_button') }}</span>
@@ -500,7 +520,7 @@
                             type="button"
                             class="btn-order-action btn-invoice"
                             (click)="downloadInvoice(order)"
-                            title="Descargar factura simplificada en PDF"
+                            [title]="i18n.phrase('Descargar factura simplificada en PDF')"
                           >
                             <span>📄</span>
                             <span>{{ i18n.t('account.invoice_button') }} (PDF)</span>
@@ -631,7 +651,7 @@
                     @if (profileError(); as err) {
                       <div class="form-alert-error" role="alert">
                         <span>⚠️</span>
-                        <span>{{ err }}</span>
+                        <span>{{ i18n.phrase(err) }}</span>
                       </div>
                     }
 
@@ -745,7 +765,7 @@
                     @if (passwordError(); as err) {
                       <div class="form-alert-error" role="alert">
                         <span>⚠️</span>
-                        <span>{{ err }}</span>
+                        <span>{{ i18n.phrase(err) }}</span>
                       </div>
                     }
 
@@ -924,7 +944,7 @@
                     @if (addressError(); as err) {
                       <div class="form-alert-error" role="alert">
                         <span>⚠️</span>
-                        <span>{{ err }}</span>
+                        <span>{{ i18n.phrase(err) }}</span>
                       </div>
                     }
 
@@ -961,7 +981,7 @@
                       <div class="address-header">
                         <span class="address-icon">🚚</span>
                         <div class="address-header-meta">
-                          <h4>{{ addr.alias }}</h4>
+                          <h4>{{ i18n.phrase(addr.alias) }}</h4>
                           @if (addr.isDefault) {
                             <span class="default-badge">
                               ★
@@ -981,7 +1001,7 @@
                         <p class="address-line">
                           {{ addr.postalCode }} {{ addr.city }} ({{ addr.province || 'Barcelona' }})
                         </p>
-                        <p class="address-line">España</p>
+                        <p class="address-line">{{ i18n.phrase('España') }}</p>
 
                         <div class="address-card-actions">
                           @if (!addr.isDefault) {
@@ -989,7 +1009,7 @@
                               type="button"
                               class="btn-addr-action"
                               (click)="setDefaultAddress(addr.id)"
-                              title="Establecer como dirección predeterminada"
+                              [title]="i18n.phrase('Establecer como dirección predeterminada')"
                             >
                               ★
                               {{
@@ -1138,7 +1158,7 @@
                           name="fiscalCompany"
                           class="form-control"
                           [(ngModel)]="fiscalCompany"
-                          placeholder="Empresa SL o Nom Autònom"
+                          [placeholder]="i18n.phrase('Empresa SL o Nombre Autónomo')"
                           required
                           [disabled]="fiscalSaving()"
                         />
@@ -1210,7 +1230,7 @@
                     @if (fiscalError(); as err) {
                       <div class="form-alert-error" role="alert">
                         <span>⚠️</span>
-                        <span>{{ err }}</span>
+                        <span>{{ i18n.phrase(err) }}</span>
                       </div>
                     }
 
@@ -1453,7 +1473,7 @@
                           (click)="toggleAllergen(allergen)"
                         >
                           <span class="chip-status">{{ hasAllergen(allergen) ? '✓' : '+' }}</span>
-                          <span>{{ allergen }}</span>
+                          <span>{{ i18n.phrase(allergen) }}</span>
                         </button>
                       }
                     </div>
@@ -1477,7 +1497,7 @@
                   @if (preferenceError(); as err) {
                     <div class="form-alert-error" role="alert">
                       <span>⚠️</span>
-                      <span>{{ err }}</span>
+                      <span>{{ i18n.phrase(err) }}</span>
                     </div>
                   }
 
@@ -1520,7 +1540,7 @@
               @if (loadingFavorites()) {
                 <div class="orders-loading">
                   <span class="spinner" aria-hidden="true"></span>
-                  <p>Cargando tus productos habituales...</p>
+                  <p>{{ i18n.phrase('Cargando tus productos habituales...') }}</p>
                 </div>
               } @else if (favoriteProductsList().length === 0) {
                 <div class="orders-empty-state">
@@ -1528,7 +1548,7 @@
                   <h4>{{ i18n.t('favorites.empty_title') }}</h4>
                   <p>{{ i18n.t('favorites.empty_desc') }}</p>
                   <a [routerLink]="['/tienda-online']" class="btn-shop-cta">
-                    Visitar la tienda online →
+                    {{ i18n.phrase('Visitar la tienda online →') }}
                   </a>
                 </div>
               } @else {
@@ -1542,7 +1562,7 @@
                           class="btn-fav-remove"
                           [attr.aria-label]="i18n.t('favorites.btn_remove') + ': ' + product.name"
                           (click)="removeFavorite(product.number)"
-                          title="Quitar de favoritos"
+                          [title]="i18n.phrase('Quitar de favoritos')"
                         >
                           ✕
                         </button>
@@ -1567,7 +1587,7 @@
                             formatCurrency(product.price)
                           }}</strong>
                           @if (product.inStock === false) {
-                            <span class="badge-out-of-stock">Agotado</span>
+                            <span class="badge-out-of-stock">{{ i18n.phrase('Agotado') }}</span>
                           } @else {
                             <button
                               type="button"
@@ -1615,7 +1635,11 @@
                       type="button"
                       class="btn-export-csv"
                       (click)="exportInvoicesCsv()"
-                      title="Descargar libro de facturas en formato CSV para tu asesor o gestoría"
+                      [title]="
+                        i18n.phrase(
+                          'Descargar libro de facturas en formato CSV para tu asesor o gestoría'
+                        )
+                      "
                     >
                       📊 {{ i18n.t('invoices.export_csv') }}
                     </button>
@@ -1631,24 +1655,28 @@
                     <strong class="kpi-value highlight">{{
                       formatCurrency(invoiceAggregates().totalInvoiced)
                     }}</strong>
-                    <span class="kpi-meta"
-                      >{{ invoiceAggregates().count }}
-                      {{ invoiceAggregates().count === 1 ? 'documento' : 'documentos' }}</span
-                    >
+                    <span class="kpi-meta">{{
+                      i18n.phrase(
+                        invoiceAggregates().count === 1
+                          ? '{count} documento'
+                          : '{count} documentos',
+                        { count: invoiceAggregates().count }
+                      )
+                    }}</span>
                   </div>
                   <div class="invoice-kpi-card">
                     <span class="kpi-label">{{ i18n.t('invoices.summary_base') }}</span>
                     <strong class="kpi-value">{{
                       formatCurrency(invoiceAggregates().totalBase)
                     }}</strong>
-                    <span class="kpi-meta">Sin impuestos</span>
+                    <span class="kpi-meta">{{ i18n.phrase('Sin impuestos') }}</span>
                   </div>
                   <div class="invoice-kpi-card">
                     <span class="kpi-label">{{ i18n.t('invoices.summary_vat') }}</span>
                     <strong class="kpi-value">{{
                       formatCurrency(invoiceAggregates().totalVat)
                     }}</strong>
-                    <span class="kpi-meta">Cuota total IVA</span>
+                    <span class="kpi-meta">{{ i18n.phrase('Cuota total IVA') }}</span>
                   </div>
                 </div>
               }
@@ -1657,7 +1685,7 @@
               @if (loadingOrders()) {
                 <div class="orders-loading">
                   <span class="spinner" aria-hidden="true"></span>
-                  <p>Cargando tus facturas...</p>
+                  <p>{{ i18n.phrase('Cargando tus facturas...') }}</p>
                 </div>
               } @else if (filteredInvoices().length === 0) {
                 <div class="empty-favorites">
@@ -1665,12 +1693,15 @@
                   <h4>{{ i18n.t('invoices.empty_title') }}</h4>
                   <p>{{ i18n.t('invoices.empty_desc') }}</p>
                   <button type="button" class="btn-start-shopping" (click)="setTab('pedidos')">
-                    Ver mis pedidos
+                    {{ i18n.phrase('Ver mis pedidos') }}
                   </button>
                 </div>
               } @else {
                 <div class="invoices-table-container">
-                  <table class="invoices-table" aria-label="Listado de Facturas Oficiales">
+                  <table
+                    class="invoices-table"
+                    [attr.aria-label]="i18n.phrase('Listado de Facturas Oficiales')"
+                  >
                     <thead>
                       <tr>
                         <th>{{ i18n.t('invoices.number') }}</th>
@@ -1680,7 +1711,7 @@
                         <th class="text-right">{{ i18n.t('invoices.base') }}</th>
                         <th class="text-right">{{ i18n.t('invoices.vat') }}</th>
                         <th class="text-right">{{ i18n.t('invoices.total') }}</th>
-                        <th class="text-center">Acciones</th>
+                        <th class="text-center">{{ i18n.phrase('Acciones') }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1769,7 +1800,8 @@
                       <div>
                         <h3>{{ i18n.t('invoices.modal_title') }}</h3>
                         <p>
-                          Factura <strong>{{ selectedInv.invoiceNumber }}</strong> ·
+                          {{ i18n.phrase('Factura') }}
+                          <strong>{{ selectedInv.invoiceNumber }}</strong> ·
                           {{ selectedInv.issuedAt | date: 'dd/MM/yyyy HH:mm' }}
                         </p>
                       </div>
@@ -1777,7 +1809,7 @@
                         type="button"
                         class="btn-close-modal"
                         (click)="closeInvoicePreview()"
-                        aria-label="Cerrar modal"
+                        [attr.aria-label]="i18n.phrase('Cerrar modal')"
                       >
                         ✕
                       </button>
@@ -1787,7 +1819,7 @@
                       <!-- Datos Fiscales -->
                       <div class="modal-parties-grid">
                         <div class="party-box">
-                          <span class="party-title">Emisor</span>
+                          <span class="party-title">{{ i18n.phrase('Emisor') }}</span>
                           <strong>{{ selectedInv.company.legalName }}</strong>
                           <p>
                             NIF: {{ selectedInv.company.cif }}<br />
@@ -1796,7 +1828,7 @@
                           </p>
                         </div>
                         <div class="party-box">
-                          <span class="party-title">Destinatario</span>
+                          <span class="party-title">{{ i18n.phrase('Destinatario') }}</span>
                           <strong>{{
                             selectedInv.customer.companyName || selectedInv.customer.name
                           }}</strong>
@@ -1819,9 +1851,9 @@
                       <table class="modal-items-table">
                         <thead>
                           <tr>
-                            <th>Concepto</th>
-                            <th class="text-center">Cant.</th>
-                            <th class="text-right">Precio Ud.</th>
+                            <th>{{ i18n.phrase('Concepto') }}</th>
+                            <th class="text-center">{{ i18n.phrase('Cant.') }}</th>
+                            <th class="text-right">{{ i18n.phrase('Precio Ud.') }}</th>
                             <th class="text-center">IVA</th>
                             <th class="text-right">Total</th>
                           </tr>
@@ -1829,7 +1861,7 @@
                         <tbody>
                           @for (item of selectedInv.items; track item.name) {
                             <tr>
-                              <td>{{ item.name }}</td>
+                              <td>{{ i18n.phrase(item.name) }}</td>
                               <td class="text-center">{{ item.quantity }}</td>
                               <td class="text-right">{{ formatCurrency(item.unitPrice) }}</td>
                               <td class="text-center">{{ item.vatRate }}%</td>
@@ -1840,7 +1872,7 @@
                           }
                           @if (selectedInv.shippingTotal > 0) {
                             <tr>
-                              <td>Gastos de envío refrigerado a domicilio</td>
+                              <td>{{ i18n.phrase('Gastos de envío refrigerado a domicilio') }}</td>
                               <td class="text-center">1</td>
                               <td class="text-right">
                                 {{ formatCurrency(selectedInv.shippingTotal) }}
@@ -1856,13 +1888,13 @@
 
                       <!-- Desglose por tipo de IVA -->
                       <div class="modal-tax-breakdown">
-                        <h5>Desglose Impositivo Oficial</h5>
+                        <h5>{{ i18n.phrase('Desglose Impositivo Oficial') }}</h5>
                         <table class="modal-tax-table">
                           <thead>
                             <tr>
-                              <th>Tipo</th>
-                              <th class="text-right">Base Imponible</th>
-                              <th class="text-right">Cuota IVA</th>
+                              <th>{{ i18n.phrase('Tipo') }}</th>
+                              <th class="text-right">{{ i18n.phrase('Base Imponible') }}</th>
+                              <th class="text-right">{{ i18n.phrase('Cuota IVA') }}</th>
                               <th class="text-right">Total</th>
                             </tr>
                           </thead>
@@ -1885,14 +1917,16 @@
                       <div class="modal-totals-footer">
                         <div>
                           <span
-                            >Método de pago:
+                            >{{ i18n.phrase('Método de pago:') }}
                             <strong>{{
-                              selectedInv.paymentMethod || 'Abono en tienda / contra reembolso'
+                              i18n.phrase(
+                                selectedInv.paymentMethod || 'Abono en tienda / contra reembolso'
+                              )
                             }}</strong></span
                           >
                         </div>
                         <div class="modal-grand-total">
-                          <span>Total Factura:</span>
+                          <span>{{ i18n.phrase('Total Factura:') }}</span>
                           <strong>{{ formatCurrency(selectedInv.total) }}</strong>
                         </div>
                       </div>
@@ -1933,7 +1967,7 @@
 
         @if (errorMessage) {
           <div class="form-error-alert" role="alert">
-            <span aria-hidden="true">⚠️</span> {{ errorMessage }}
+            <span aria-hidden="true">⚠️</span> {{ i18n.phrase(errorMessage) }}
           </div>
         }
 
@@ -1947,7 +1981,7 @@
               name="email"
               type="email"
               autocomplete="email"
-              placeholder="nombre@ejemplo.com"
+              [placeholder]="i18n.phrase('nombre@ejemplo.com')"
               required
               email
               [(ngModel)]="email"

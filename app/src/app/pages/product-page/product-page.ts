@@ -119,7 +119,7 @@ export class ProductPage {
   private updateMetaForNotFound(): void {
     this.seo.removeJsonLd('product');
     this.seo.setMeta({
-      title: 'Producto no encontrado | Cal Sardà',
+      title: this.i18n.phrase('Producto no encontrado | Cal Sardà'),
       description:
         'El producto solicitado no existe o no está disponible en la tienda de Cal Sardà.',
     });

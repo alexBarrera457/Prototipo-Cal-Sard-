@@ -799,6 +799,29 @@ export class AccountPage implements OnInit {
     return `https://wa.me/34932325508?text=${encodeURIComponent(text)}`;
   }
 
+  getStatusLabel(status?: OrderStatus): string {
+    switch (status) {
+      case 'en_preparacion':
+        return this.i18n.t('admin.status_en_preparacion');
+      case 'listo_recogida':
+        return this.i18n.t('admin.status_listo_recogida');
+      case 'enviado':
+      case 'shipped':
+        return this.i18n.t('admin.status_enviado');
+      case 'entregado':
+        return this.i18n.t('admin.status_entregado');
+      case 'cancelado':
+      case 'cancelled':
+        return this.i18n.t('admin.status_cancelado');
+      case 'proforma':
+        return this.i18n.phrase('Proforma pendiente de pago');
+      case 'presupuesto':
+        return this.i18n.phrase('Presupuesto');
+      default:
+        return this.i18n.t('admin.status_recibido');
+    }
+  }
+
   getOrderStep(status?: OrderStatus): number {
     if (!status) return 1;
     switch (status) {

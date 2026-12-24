@@ -77,4 +77,34 @@ test.describe('Selector de idioma y cobertura bilingüe (i18n)', () => {
     await expect(page.locator('.checkout-empty h2')).toHaveText('La teva cistella està buida');
     await expect(page.locator('.checkout-empty a')).toHaveText('VEURE LA BOTIGA →');
   });
+
+  test('muestra en catalán la pestaña, el menú, la cesta y los avisos del pedido', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('cal-sarda-lang', 'ca');
+    });
+
+    await page.goto('/lotes-y-cestas-gourmet');
+    await expect(page).toHaveTitle('Lots i cistelles gurmet | Cal Sardà');
+    const lot = page.locator('.gift-lot-card', { hasText: 'Lot gurmet clàssic' });
+    await lot.getByRole('button').click();
+    await expect(lot.locator('.gift-lot-added')).toHaveText(
+      'Lot gurmet clàssic: afegit a la cistella.',
+    );
+
+    await page.locator('.navbar-cart').click();
+    await expect(page.locator('.cart-product h3')).toContainText('Lot gurmet clàssic');
+    await page.locator('.cart-checkout').click();
+
+    await expect(page).toHaveTitle('Preparar la comanda | Cal Sardà');
+    await page.locator('main button[type="submit"]').click();
+    await expect(page.locator('#name-error')).toHaveText('El nom i els cognoms són obligatoris.');
+
+    // Al volver al castellano cambian también la pestaña y los avisos que ya estaban en pantalla
+    await page.locator('.language-control select').selectOption('es');
+    await expect(page).toHaveTitle('Preparar pedido | Cal Sardà');
+    await expect(page.locator('#name-error')).toHaveText('El nombre y apellidos son obligatorios.');
+    await expect(page.locator('.summary-product h3')).toContainText('Lote gourmet clásico');
+  });
 });

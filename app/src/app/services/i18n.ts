@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { OPENING_HOURS_TEXT } from './opening-hours';
+import { PHRASES_CA, type PhraseBook } from '../i18n/phrases-ca';
 import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
 export type SupportedLanguage = 'ca' | 'es';
@@ -1686,6 +1687,42 @@ export class I18nService {
     const dict = TRANSLATIONS[lang] as Record<string, string>;
     const fallback = TRANSLATIONS.es as Record<string, string>;
     return dict[key] ?? fallback[key] ?? key;
+  }
+
+  /**
+   * Traduce un texto escrito en castellano. Si no hay traducción (el nombre de un producto, un dato
+   * del cliente) lo devuelve tal cual. `params` rellena los huecos `{asi}` del texto.
+   */
+  phrase(
+    text: string,
+    params: Readonly<Record<string, string | number>> = {},
+    book: PhraseBook = PHRASES_CA,
+  ): string {
+    const isTranslated = this.currentLang() === 'ca' && Object.hasOwn(book, text);
+    const phrase = isTranslated ? book[text] : text;
+    return Object.entries(params).reduce(
+      (result, [name, value]) => result.replaceAll(`{${name}}`, () => String(value)),
+      phrase,
+    );
+  }
+
+  /** Copia de un contenido (textos, listas u objetos) con todos sus textos en el idioma activo. */
+  localize<T>(content: T, book: PhraseBook = PHRASES_CA): T {
+    if (this.currentLang() !== 'ca') {
+      return content;
+    }
+    if (typeof content === 'string') {
+      return this.phrase(content, {}, book) as T;
+    }
+    if (Array.isArray(content)) {
+      return content.map((item) => this.localize(item, book)) as T;
+    }
+    if (content !== null && typeof content === 'object') {
+      return Object.fromEntries(
+        Object.entries(content).map(([key, value]) => [key, this.localize(value, book)]),
+      ) as T;
+    }
+    return content;
   }
 
   translateCategory(categoryValue: string): string {
