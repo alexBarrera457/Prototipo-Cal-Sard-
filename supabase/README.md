@@ -8,11 +8,28 @@ Este directorio gestiona la persistencia y migraciones de base de datos PostgreS
   - `20261005000000_initial_schema.sql`: Creación de extensiones y tablas `categories`, `products`, `orders` y `order_items`.
   - `20261014100000_enable_rls_and_policies.sql`: Habilitación de Row Level Security (RLS) y políticas de seguridad (lectura pública de categorías y productos activos, inserción anónima de pedidos, denegación de lectura/modificación de pedidos a terceros y acceso administrativo a `service_role`).
   - `20261014110000_create_newsletter_subscribers.sql`: Creación de tabla `newsletter_subscribers` con índice y RLS para suscripciones públicas al boletín.
+  - `20261224100000_restrict_roles_and_order_access.sql`: Impide que un usuario se asigne un rol y cierra la lectura anónima de pedidos.
 - `seed.sql`: Catálogo completo oficial de categorías y 455 productos gourmet generado desde `products-catalog.ts`.
+
+## Roles y permisos
+
+Toda cuenta nueva es `customer`. Para nombrar a una persona administradora (`admin`) o dependienta (`staff`), ejecute en el editor SQL de Supabase, una vez creada su cuenta:
+
+```sql
+update public.profiles set role = 'admin' where email = '<email>';
+```
+
+Antes de activar la tienda con datos reales:
+
+- Revise quién tiene ya un rol especial, porque la migración no cambia los existentes: `select email, role from public.profiles where role <> 'customer';`
+- Mantenga activada la confirmación de email en Supabase Auth: cada cliente ve los pedidos hechos con su email.
 
 ## Comandos Útiles
 
 ```bash
+# Probar los permisos en un PostgreSQL embebido (no requiere Docker)
+npm run test:db
+
 # Iniciar Supabase localmente (requiere Docker)
 npx supabase start
 

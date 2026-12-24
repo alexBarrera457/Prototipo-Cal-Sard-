@@ -36,5 +36,8 @@ jobs:
       - name: Run unit and integration tests
         run: npm test
 
+      - name: Run database permission tests
+        run: npm run test:db
+
       - name: Build monorepo application and SSR
         run: npm run build
