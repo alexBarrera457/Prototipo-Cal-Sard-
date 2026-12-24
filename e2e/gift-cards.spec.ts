@@ -99,4 +99,49 @@ test.describe('Tarjetas Regalo Digitales y Canje en Checkout (#64)', () => {
     await expect(discountRow).not.toBeVisible();
     await expect(page.locator('#checkout-gift-card-input')).toBeVisible();
   });
+
+  test('una tarjeta recién comprada paga un pedido y conserva el saldo restante', async ({
+    page,
+  }) => {
+    // 1. Comprar una tarjeta de 50 € en móvil: el código cabe en pantalla
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/tarjeta-regalo');
+    await page.locator('#recipient-name-input').fill('Núria Casals');
+    await page.locator('#recipient-email-input').fill('nuria@example.cat');
+    await page.locator('#sender-name-input').fill('Pau Vila');
+    await page.locator('#btn-purchase-gift-card').click();
+    const issuedCode = page.locator('#issued-gift-card-code');
+    await expect(issuedCode).toBeVisible();
+    const code = (await issuedCode.textContent())!.trim();
+    const box = (await issuedCode.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    // 2. Pagar un pedido con ella
+    await page.goto('/tienda-online/producto/cafe-100-robusta');
+    await page.locator('.product-detail-button').click();
+    await expect(page.locator('.cart-count')).toHaveText('1');
+    await page.goto('/preparar-pedido');
+    await page.locator('#checkout-gift-card-input').fill(code.toLowerCase());
+    await page.locator('#btn-apply-gift-card').click();
+    const applied = page.locator('.gift-card-applied-badge');
+    await expect(applied).toContainText(code);
+    const remaining = (await applied.textContent())!.match(/(\d+\.\d{2}) €/)![1];
+    expect(Number(remaining)).toBeLessThan(50);
+    await page.locator('input[name="name"]').fill('Núria Casals');
+    await page.locator('input[name="email"]').fill('nuria@example.cat');
+    await page.locator('input[name="phone"]').fill('612345678');
+    await page.locator('input[name="fulfillment"][value="pickup"]').check();
+    await page.locator('button[type="submit"]', { hasText: /PREPARAR VISTA PREVIA/i }).click();
+    await page.locator('.confirm-order-btn').click();
+    await expect(page.locator('#confirmation-title')).toContainText('Encargo confirmado');
+
+    // 3. La consulta de saldo refleja el gasto
+    await page.goto('/tarjeta-regalo');
+    await page.locator('#tab-check-btn').click();
+    await page.locator('#check-balance-input').fill(code);
+    await page.locator('#btn-do-check-balance').click();
+    await expect(page.locator('.result-amount')).toContainText(remaining.replace('.', ','));
+  });
 });

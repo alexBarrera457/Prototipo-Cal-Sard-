@@ -1,142 +1,129 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, beforeEach, it, expect } from 'vitest';
-import { GiftCardsService, DEFAULT_INITIAL_GIFT_CARDS } from './gift-cards';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GiftCardsService } from './gift-cards';
+import { SUPABASE_CLIENT } from './supabase';
 
-describe('GiftCardsService (#64)', () => {
+const NEW_CARD = {
+  amount: 75,
+  senderName: 'Marta Soler',
+  recipientName: 'Oriol Valls',
+  recipientEmail: 'oriol@example.cat',
+};
+
+describe('GiftCardsService without a database (#64)', () => {
   let service: GiftCardsService;
 
   beforeEach(() => {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.clear();
-    }
+    localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [GiftCardsService],
+      providers: [{ provide: SUPABASE_CLIENT, useValue: null }],
     });
     service = TestBed.inject(GiftCardsService);
   });
 
-  it('initializes with default sample gift cards', () => {
-    expect(service.cards().length).toBe(DEFAULT_INITIAL_GIFT_CARDS.length);
-    const card50 = service.getGiftCard('REGAL-CS-50');
-    expect(card50).not.toBeNull();
-    expect(card50?.currentBalance).toBe(50.0);
+  it('creates a gift card that can be checked afterwards', async () => {
+    const created = await service.createGiftCard({ ...NEW_CARD, dedication: 'Gaudeix!' });
+
+    expect(created).toMatchObject({ initialBalance: 75, currentBalance: 75, isActive: true });
+    const check = await service.checkBalance(created.code);
+    expect(check).toMatchObject({ valid: true, balance: 75, card: created });
   });
 
-  it('creates a new digital gift card with valid unique code and metadata', () => {
-    const created = service.createGiftCard({
-      amount: 75.0,
-      senderName: 'Marta Soler',
-      recipientName: 'Oriol Valls',
-      recipientEmail: 'oriol@example.cat',
-      dedication: 'Gaudeix d’aquest regal per la teva nova llar!',
-    });
-
-    expect(created.code).toMatch(/^REGAL-CS-\d{4}$/);
-    expect(created.initialBalance).toBe(75.0);
-    expect(created.currentBalance).toBe(75.0);
-    expect(created.senderName).toBe('Marta Soler');
-    expect(created.recipientName).toBe('Oriol Valls');
-    expect(created.isActive).toBe(true);
-
-    const retrieved = service.getGiftCard(created.code);
-    expect(retrieved).toEqual(created);
+  it('issues long random codes without ambiguous characters', () => {
+    const codes = Array.from({ length: 200 }, () => service.generateUniqueCode());
+    for (const code of codes) {
+      expect(code).toMatch(/^REGAL-CS-[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/);
+    }
+    expect(new Set(codes).size).toBe(codes.length);
   });
 
-  it('validates gift card balance and returns available amount', () => {
-    const result = service.checkBalance('REGAL-CS-50');
-    expect(result.valid).toBe(true);
-    expect(result.balance).toBe(50.0);
+  it('checks the balance of a card, ignoring case and spaces', async () => {
+    const result = await service.checkBalance(' regal-cs-50 ');
+    expect(result).toMatchObject({ valid: true, balance: 50 });
     expect(result.card?.recipientName).toBe('Client Fidel');
-
-    const invalid = service.checkBalance('INVENTADO-999');
-    expect(invalid.valid).toBe(false);
-    expect(invalid.balance).toBe(0);
+    expect(await service.checkBalance('INVENTADO-999')).toMatchObject({ valid: false, balance: 0 });
+    expect(await service.checkBalance('  ')).toMatchObject({ valid: false, balance: 0 });
   });
 
-  it('supports partial redemption maintaining remaining balance for future purchases', () => {
-    // Canje parcial de 20 € de una tarjeta de 50 €
-    const redeem1 = service.redeemBalance('REGAL-CS-50', 20.0);
-    expect(redeem1.success).toBe(true);
-    expect(redeem1.redeemedAmount).toBe(20.0);
-    expect(redeem1.remainingBalance).toBe(30.0);
+  it('redeems the exact amount and never more than the balance', async () => {
+    expect(await service.redeemBalance('REGAL-CS-50', 20)).toEqual({
+      success: true,
+      remainingBalance: 30,
+    });
+    for (const amount of [35, 0, -5, NaN]) {
+      expect((await service.redeemBalance('REGAL-CS-50', amount)).success).toBe(false);
+    }
+    expect((await service.checkBalance('REGAL-CS-50')).balance).toBe(30);
 
-    const cardAfter1 = service.getGiftCard('REGAL-CS-50');
-    expect(cardAfter1?.currentBalance).toBe(30.0);
-    expect(cardAfter1?.isActive).toBe(true);
+    expect((await service.redeemBalance('REGAL-CS-50', 30)).remainingBalance).toBe(0);
+    expect((await service.checkBalance('REGAL-CS-50')).message).toContain('no tiene saldo');
+  });
 
-    // Segundo canje parcial de 30 € (agota la tarjeta)
-    const redeem2 = service.redeemBalance('REGAL-CS-50', 35.0); // solicita más del disponible
-    expect(redeem2.success).toBe(true);
-    expect(redeem2.redeemedAmount).toBe(30.0); // solo puede canjear los 30 restantes
-    expect(redeem2.remainingBalance).toBe(0);
-
-    const cardAfter2 = service.getGiftCard('REGAL-CS-50');
-    expect(cardAfter2?.currentBalance).toBe(0);
-    expect(cardAfter2?.isActive).toBe(false);
-
-    // Intentar canjear tarjeta agotada
-    const checkExhausted = service.checkBalance('REGAL-CS-50');
-    expect(checkExhausted.valid).toBe(false);
+  it('remembers the remaining balance after reloading the page', async () => {
+    await service.redeemBalance('REGAL-CS-50', 20);
+    const reloaded = new GiftCardsService();
+    expect((await reloaded.checkBalance('REGAL-CS-50')).balance).toBe(30);
   });
 });
 
-describe('SupabaseGiftCardsRepository', () => {
-  it('saves and reads gift cards in Supabase table and falls back gracefully', async () => {
-    const giftCardsDb: any[] = [];
-    const mockSupabase = {
-      from: (table: string) => ({
-        select: () => ({
-          order: async () => ({
-            data: giftCardsDb,
-            error: null,
-          }),
-          eq: (_col: string, val: any) => ({
-            maybeSingle: async () => {
-              const found = giftCardsDb.find((c) => c.code === val);
-              return { data: found || null, error: null };
-            },
-          }),
-        }),
-        upsert: async (payload: any) => {
-          giftCardsDb.push(payload);
-          return { error: null };
-        },
-        update: (payload: any) => ({
-          eq: (col: string, val: any) => ({
-            select: () => ({
-              single: async () => {
-                const found = giftCardsDb.find((c) => c[col] === val);
-                if (found) Object.assign(found, payload);
-                return { data: found, error: null };
-              },
-            }),
-          }),
-        }),
-      }),
-    };
+describe('GiftCardsService with Supabase', () => {
+  const rpc = vi.fn();
+  const insert = vi.fn();
+  let service: GiftCardsService;
 
-    const repo = new (await import('./gift-cards')).SupabaseGiftCardsRepository(
-      mockSupabase as any,
-    );
+  const rpcReturns = (data: unknown, error: unknown = null) =>
+    rpc.mockReturnValue({ maybeSingle: async () => ({ data, error }) });
 
-    const saved = await repo.save({
-      code: 'REGAL-TEST-100',
-      initialBalance: 100,
-      currentBalance: 100,
-      senderName: 'Anna',
-      recipientName: 'Bernat',
-      recipientEmail: 'bernat@example.cat',
-      createdAt: new Date().toISOString(),
-      isActive: true,
+  beforeEach(() => {
+    localStorage.clear();
+    rpc.mockReset();
+    insert.mockReset().mockResolvedValue({ error: null });
+    TestBed.configureTestingModule({
+      providers: [{ provide: SUPABASE_CLIENT, useValue: { rpc, from: () => ({ insert }) } }],
     });
+    service = TestBed.inject(GiftCardsService);
+  });
 
-    expect(saved.code).toBe('REGAL-TEST-100');
-    expect(giftCardsDb.length).toBe(1);
+  it('checks a card through the database function', async () => {
+    rpcReturns({
+      code: 'REGAL-CS-AAAAA-BBBBB',
+      initial_balance: '100.00',
+      current_balance: '40.50',
+      sender_name: 'Anna',
+      recipient_name: 'Bernat',
+      is_active: true,
+    });
+    const result = await service.checkBalance('regal-cs-aaaaa-bbbbb');
+    expect(rpc).toHaveBeenCalledWith('check_gift_card', { p_code: 'REGAL-CS-AAAAA-BBBBB' });
+    expect(result).toMatchObject({ valid: true, balance: 40.5 });
+    expect(result.card?.recipientEmail).toBeUndefined();
+  });
 
-    const byCode = await repo.getByCode('REGAL-TEST-100');
-    expect(byCode?.recipientName).toBe('Bernat');
+  it('never accepts the public demo cards, not even when the database fails', async () => {
+    rpcReturns(null);
+    expect((await service.checkBalance('REGAL-CS-50')).valid).toBe(false);
+    expect((await service.redeemBalance('REGAL-CS-50', 10)).success).toBe(false);
 
-    const updated = await repo.update('REGAL-TEST-100', { currentBalance: 50 });
-    expect(updated?.currentBalance).toBe(50);
+    rpcReturns(null, { message: 'offline' });
+    expect((await service.checkBalance('REGAL-CS-50')).message).toContain('No se ha podido');
+    expect((await service.redeemBalance('REGAL-CS-50', 10)).success).toBe(false);
+  });
+
+  it('redeems through the database function', async () => {
+    rpcReturns({ remaining_balance: '27.40' });
+    expect(await service.redeemBalance('X', 12.6)).toEqual({
+      success: true,
+      remainingBalance: 27.4,
+    });
+    expect(rpc).toHaveBeenCalledWith('redeem_gift_card', { p_code: 'X', p_amount: 12.6 });
+  });
+
+  it('stores new cards only in the database and fails when it cannot', async () => {
+    const card = await service.createGiftCard(NEW_CARD);
+    expect(insert.mock.calls[0][0]).toMatchObject({ code: card.code, current_balance: 75 });
+    expect(localStorage.length).toBe(0);
+
+    insert.mockResolvedValue({ error: { message: 'denied' } });
+    await expect(service.createGiftCard(NEW_CARD)).rejects.toBeTruthy();
   });
 });

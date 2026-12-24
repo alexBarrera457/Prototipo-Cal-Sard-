@@ -13,6 +13,8 @@ describe('CheckoutPage', () => {
   let cartService: CartService;
 
   beforeEach(async () => {
+    // El saldo gastado en una prueba no debe llegar a la siguiente
+    localStorage.removeItem('cal_sarda_gift_cards');
     // Fecha fija: los festivos no deben cambiar el resultado según el día en que se ejecute
     vi.useFakeTimers({ now: new Date(2026, 11, 23, 11, 0), toFake: ['Date'] });
 
@@ -548,14 +550,14 @@ describe('CheckoutPage', () => {
 
     // Código inválido
     component.giftCardCodeInput = 'INVALID-CARD';
-    component.applyGiftCard();
+    await component.applyGiftCard();
     expect(component.giftCardError()).toBeTruthy();
     expect(component.appliedGiftCard()).toBeNull();
     expect(component.giftCardDiscount()).toBe(0);
 
     // Tarjeta válida de 50€ (REGAL-CS-50)
     component.giftCardCodeInput = 'REGAL-CS-50';
-    component.applyGiftCard();
+    await component.applyGiftCard();
     expect(component.giftCardError()).toBeNull();
     expect(component.appliedGiftCard()).toBeTruthy();
     expect(component.appliedGiftCard()?.code).toBe('REGAL-CS-50');
@@ -571,7 +573,7 @@ describe('CheckoutPage', () => {
 
     // Reaplicar y confirmar pedido
     component.giftCardCodeInput = 'REGAL-CS-50';
-    component.applyGiftCard();
+    await component.applyGiftCard();
 
     component.customer = {
       name: 'Joan Sardà',
@@ -591,6 +593,78 @@ describe('CheckoutPage', () => {
     expect(order?.giftCardCode).toBe('REGAL-CS-50');
     expect(order?.giftCardDiscount).toBe(13.6);
     expect(order?.total).toBe(0);
+  });
+
+  describe('when the gift card cannot be redeemed', () => {
+    let redeem: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(async () => {
+      component.customer = {
+        name: 'Joan Sardà',
+        email: 'joan@calsarda.cat',
+        phone: '932325508',
+        address: '',
+        postalCode: '',
+        city: '',
+      };
+      component.fulfillment = 'pickup';
+      component.paymentMethod = 'store';
+      component.giftCardCodeInput = 'REGAL-CS-50';
+      await component.applyGiftCard();
+      redeem = vi.spyOn(component.giftCardsService, 'redeemBalance');
+    });
+
+    const expectRejected = () => {
+      expect(component.confirmedOrder()).toBeNull();
+      expect(component.appliedGiftCard()).toBeNull();
+      expect(component.finalTotal).toBe(13.6);
+      expect(component.paymentError()).toContain('tarjeta regalo');
+      expect(cartService.products().length).toBe(1);
+    };
+
+    it('does not charge if the balance was spent after applying the card', async () => {
+      await component.giftCardsService.redeemBalance('REGAL-CS-50', 45);
+      const pay = vi.spyOn(component.paymentsService, 'processPayment');
+
+      await component.confirmOrder();
+
+      expect(pay).not.toHaveBeenCalled();
+      expectRejected();
+    });
+
+    it('cancels the payment if the redemption is rejected after charging', async () => {
+      component.paymentMethod = 'bizum';
+      component.bizum = { phone: '600123456' };
+      redeem.mockResolvedValue({ success: false, remainingBalance: 0 });
+      vi.spyOn(component.paymentsService, 'processPayment').mockResolvedValue({
+        success: true,
+        transactionId: 'tx-1',
+        status: 'succeeded',
+      } as any);
+      const rollback = vi
+        .spyOn(component.paymentsService, 'rollbackPayment')
+        .mockResolvedValue({} as any);
+
+      await component.confirmOrder();
+
+      expect(rollback).toHaveBeenCalledWith('tx-1');
+      expectRejected();
+    });
+
+    it('does not redeem twice when retrying after the order failed to save', async () => {
+      const submit = vi
+        .spyOn((component as any).ordersService, 'submitOrder')
+        .mockRejectedValueOnce(new Error('offline'));
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await component.confirmOrder();
+      expect(component.confirmedOrder()).toBeNull();
+      await component.confirmOrder();
+
+      expect(submit).toHaveBeenCalledTimes(2);
+      expect(component.confirmedOrder()).toBeTruthy();
+      expect(redeem).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('validates date and time slot selection and records scheduled slot in order (#65)', async () => {

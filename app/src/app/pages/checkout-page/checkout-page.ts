@@ -110,6 +110,8 @@ export class CheckoutPage implements OnInit {
     appliedAmount: number;
     remainingBalance: number;
   } | null>(null);
+  /** Canje ya hecho en un intento que falló después, para no cobrarlo dos veces al reintentar. */
+  private redeemedGiftCard: { code: string; amount: number } | null = null;
   readonly giftCardError = signal<string | null>(null);
   readonly giftCardSuccess = signal<string | null>(null);
 
@@ -483,7 +485,7 @@ export class CheckoutPage implements OnInit {
     this.couponCodeInput = '';
   }
 
-  applyGiftCard(): void {
+  async applyGiftCard(): Promise<void> {
     this.giftCardError.set(null);
     this.giftCardSuccess.set(null);
     const code = this.giftCardCodeInput.trim().toUpperCase();
@@ -496,7 +498,7 @@ export class CheckoutPage implements OnInit {
       return;
     }
 
-    const res = this.giftCardsService.checkBalance(code);
+    const res = await this.giftCardsService.checkBalance(code);
     if (!res.valid || !res.card) {
       this.giftCardError.set(
         res.message ||
@@ -743,6 +745,24 @@ export class CheckoutPage implements OnInit {
     let tx: PaymentTransactionResult | null = null;
     try {
       const reference = this.ordersService.generateOrderReference();
+      const giftCard = this.appliedGiftCard();
+      const giftCardDisc = this.giftCardDiscount();
+      const mustRedeem =
+        !!giftCard &&
+        giftCardDisc > 0 &&
+        !(
+          this.redeemedGiftCard?.code === giftCard.code &&
+          this.redeemedGiftCard.amount === giftCardDisc
+        );
+
+      // Comprobar el saldo antes de cobrar: puede haberse gastado desde que se aplicó
+      if (giftCard && mustRedeem) {
+        const check = await this.giftCardsService.checkBalance(giftCard.code);
+        if (!check.valid || check.balance < giftCardDisc) {
+          this.rejectGiftCard();
+          return;
+        }
+      }
 
       // Procesar el pago a través de la pasarela desacoplada
       tx = await this.paymentsService.processPayment({
@@ -764,12 +784,20 @@ export class CheckoutPage implements OnInit {
         return;
       }
 
+      if (giftCard && mustRedeem) {
+        const redeemed = await this.giftCardsService.redeemBalance(giftCard.code, giftCardDisc);
+        if (!redeemed.success) {
+          await this.rollbackPayment(tx);
+          this.rejectGiftCard();
+          return;
+        }
+        this.redeemedGiftCard = { code: giftCard.code, amount: giftCardDisc };
+      }
+
       this.paymentResult.set(tx);
 
       const coupon = this.appliedCoupon();
       const discount = this.couponDiscount();
-      const giftCard = this.appliedGiftCard();
-      const giftCardDisc = this.giftCardDiscount();
 
       const items = [...this.cartService.products()];
       const order = await this.ordersService.submitOrder({
@@ -801,10 +829,7 @@ export class CheckoutPage implements OnInit {
         this.couponsService.incrementUsage(coupon.code);
       }
 
-      if (giftCard && giftCardDisc > 0) {
-        this.giftCardsService.redeemBalance(giftCard.code, giftCardDisc);
-      }
-
+      this.redeemedGiftCard = null;
       this.cartService.clearCart();
       this.confirmedOrder.set(order);
 
@@ -815,13 +840,7 @@ export class CheckoutPage implements OnInit {
       console.error('Error al formalizar el pedido tras procesar el pago:', err);
 
       // Si el pago se había cobrado, ejecutar anulación o rollback transaccional
-      if (tx && tx.success && tx.transactionId && this.paymentMethod !== 'store') {
-        try {
-          await this.paymentsService.rollbackPayment(tx.transactionId);
-        } catch (rollbackErr) {
-          console.error('Fallo al ejecutar rollback de la transacción:', rollbackErr);
-        }
-      }
+      await this.rollbackPayment(tx);
 
       const txInfo = tx?.transactionId ? ` (Ref. Transacción: ${tx.transactionId})` : '';
       const isCa = this.i18n.currentLang() === 'ca';
@@ -834,6 +853,22 @@ export class CheckoutPage implements OnInit {
       this.submitting.set(false);
       this.paymentProcessing.set(false);
     }
+  }
+
+  private async rollbackPayment(tx: PaymentTransactionResult | null): Promise<void> {
+    if (!tx?.success || !tx.transactionId || this.paymentMethod === 'store') return;
+    try {
+      await this.paymentsService.rollbackPayment(tx.transactionId);
+    } catch (rollbackErr) {
+      console.error('Fallo al ejecutar rollback de la transacción:', rollbackErr);
+    }
+  }
+
+  private rejectGiftCard(): void {
+    this.removeGiftCard();
+    this.paymentError.set(
+      'No hemos podido canjear la tarjeta regalo y la hemos quitado del pedido. Revisa el nuevo total antes de confirmar.',
+    );
   }
 
   printOrder(): void {
@@ -867,6 +902,7 @@ export class CheckoutPage implements OnInit {
     this.paymentError.set(null);
     this.paymentResult.set(null);
     this.removeCoupon();
+    this.removeGiftCard();
     this.customer = {
       name: '',
       email: '',

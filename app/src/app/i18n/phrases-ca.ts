@@ -146,6 +146,12 @@ export const PHRASES_CA: PhraseBook = {
   'Esta tarjeta regalo no está activa.': 'Aquesta targeta regal no està activa.',
   'Esta tarjeta regalo no tiene saldo restante.': 'Aquesta targeta regal no té saldo restant.',
   'Tarjeta regalo no válida o sin saldo restante.': 'Targeta regal no vàlida o sense saldo.',
+  'No se ha podido comprobar la tarjeta regalo. Inténtalo de nuevo.':
+    'No s’ha pogut comprovar la targeta regal. Torna-ho a provar.',
+  'No se ha podido emitir la tarjeta regalo. Inténtalo de nuevo.':
+    'No s’ha pogut emetre la targeta regal. Torna-ho a provar.',
+  'No hemos podido canjear la tarjeta regalo y la hemos quitado del pedido. Revisa el nuevo total antes de confirmar.':
+    'No hem pogut bescanviar la targeta regal i l’hem tret de la comanda. Revisa el nou total abans de confirmar.',
 
   // Contacto
   'tu@correo.com': 'el-teu@correu.com',
