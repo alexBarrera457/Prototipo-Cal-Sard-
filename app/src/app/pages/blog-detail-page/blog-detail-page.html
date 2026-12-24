@@ -1,7 +1,7 @@
 <main class="blog-detail-main">
   @if (article(); as post) {
     <article class="article-container">
-      <nav class="breadcrumb-nav" aria-label="Miga de pan">
+      <nav class="breadcrumb-nav" [attr.aria-label]="tr('Miga de pan')">
         <a routerLink="/">{{ i18n.t('footer.home') }}</a>
         <span aria-hidden="true">/</span>
         <a routerLink="/blog">{{ i18n.t('footer.blog') }}</a>

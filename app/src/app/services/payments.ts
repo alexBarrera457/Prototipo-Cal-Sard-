@@ -321,7 +321,9 @@ export class PaymentsService {
           ? 'Targeta bancària (Visa / Mastercard)'
           : 'Tarjeta bancaria (Visa / Mastercard)';
       case 'bizum':
-        return 'Bizum (Pago móvil instantáneo)';
+        return lang === 'ca'
+          ? 'Bizum (pagament mòbil instantani)'
+          : 'Bizum (Pago móvil instantáneo)';
       case 'store':
       default:
         return lang === 'ca'

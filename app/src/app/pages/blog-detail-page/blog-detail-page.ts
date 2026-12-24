@@ -1,9 +1,10 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { BlogPost } from '@cal-sarda/domain';
 import { BlogService } from '../../services/blog';
 import { I18nService } from '../../services/i18n';
+import { BLOG_CA } from '../../i18n/blog-ca';
 import { SeoService } from '../../services/seo';
 
 @Component({
@@ -13,7 +14,8 @@ import { SeoService } from '../../services/seo';
   styleUrl: './blog-detail-page.css',
 })
 export class BlogDetailPage {
-  readonly article = signal<BlogPost | null>(null);
+  private readonly original = signal<BlogPost | null>(null);
+  readonly article = computed(() => this.i18n.localize(this.original(), BLOG_CA));
   readonly notFound = signal(false);
   public readonly i18n = inject(I18nService);
 
@@ -24,6 +26,13 @@ export class BlogDetailPage {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    effect(() => {
+      const article = this.article();
+      if (article) {
+        this.updateSeoForArticle(article);
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       this.seo.removeJsonLd('blog-post');
     });
@@ -37,13 +46,17 @@ export class BlogDetailPage {
 
       const found = this.blogService.getArticleBySlug(slug);
       if (found) {
-        this.article.set(found);
+        this.original.set(found);
         this.notFound.set(false);
-        this.updateSeoForArticle(found);
       } else {
         this.setNotFoundState();
       }
     });
+  }
+
+  /** Traduce un texto fijo de la plantilla. */
+  tr(text: string): string {
+    return this.i18n.phrase(text, {}, BLOG_CA);
   }
 
   backToBlog(): void {
@@ -107,11 +120,11 @@ export class BlogDetailPage {
   }
 
   private setNotFoundState(): void {
-    this.article.set(null);
+    this.original.set(null);
     this.notFound.set(true);
     this.seo.removeJsonLd('blog-post');
     this.seo.setMeta({
-      title: 'Artículo no encontrado | Blog Cal Sardà',
+      title: this.i18n.phrase('Artículo no encontrado | Blog Cal Sardà'),
       description: 'El artículo solicitado no existe en el blog de Cal Sardà.',
     });
   }

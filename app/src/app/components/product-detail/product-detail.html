@@ -34,14 +34,19 @@
       <div
         class="product-gallery-thumbnails"
         role="group"
-        [attr.aria-label]="'Fotos de ' + product.name"
+        [attr.aria-label]="i18n.phrase('Fotos de {name}', { name: product.name })"
       >
         @for (image of galleryImages; track $index; let index = $index) {
           <button
             type="button"
             [class.active]="activeImageIndex === index"
             (click)="selectImage(index)"
-            [attr.aria-label]="'Ver foto ' + (index + 1) + ' de ' + galleryImages.length"
+            [attr.aria-label]="
+              i18n.phrase('Ver foto {index} de {total}', {
+                index: index + 1,
+                total: galleryImages.length,
+              })
+            "
             [attr.aria-pressed]="activeImageIndex === index"
           >
             @if (image) {
@@ -81,7 +86,10 @@
       {{ product.description }}
     </p>
 
-    <div class="product-dietary-row" aria-label="Información sobre alérgenos y dietas">
+    <div
+      class="product-dietary-row"
+      [attr.aria-label]="i18n.phrase('Información sobre alérgenos y dietas')"
+    >
       @if (isGlutenFree) {
         <span class="dietary-badge badge-gluten"
           >🌾 {{ i18n.currentLang() === 'ca' ? 'Sense Gluten' : 'Sin Gluten' }}</span
@@ -98,7 +106,7 @@
             i18n.currentLang() === 'ca' ? 'Al·lèrgens presents:' : 'Alérgenos presentes:'
           }}</span>
           @for (all of product.allergens; track all) {
-            <span class="allergen-tag">⚠️ {{ all }}</span>
+            <span class="allergen-tag">⚠️ {{ i18n.phrase(all) }}</span>
           }
         </div>
       } @else {
@@ -117,10 +125,10 @@
             {{
               i18n.currentLang() === 'ca'
                 ? 'Aquest producte conté ' +
-                  userAllergenConflict.join(', ') +
+                  i18n.localize(userAllergenConflict).join(', ') +
                   ' (marcat a les teves preferències).'
                 : 'Este producto contiene ' +
-                  userAllergenConflict.join(', ') +
+                  i18n.localize(userAllergenConflict).join(', ') +
                   ' (registrado en tus intolerancias).'
             }}
           </span>
@@ -145,7 +153,7 @@
           <button
             type="button"
             (click)="decreaseQuantity()"
-            [attr.aria-label]="'Restar una unidad de ' + product.name"
+            [attr.aria-label]="i18n.phrase('Restar una unidad de {name}', { name: product.name })"
           >
             −
           </button>
@@ -157,7 +165,7 @@
           <button
             type="button"
             (click)="increaseQuantity()"
-            [attr.aria-label]="'Añadir una unidad de ' + product.name"
+            [attr.aria-label]="i18n.phrase('Añadir una unidad de {name}', { name: product.name })"
           >
             +
           </button>
@@ -168,13 +176,12 @@
           class="product-detail-button"
           (click)="addToCart()"
           [attr.aria-label]="
-            'Añadir ' +
-            quantity +
-            ' ' +
-            (quantity === 1 ? 'unidad' : 'unidades') +
-            ' de ' +
-            product.name +
-            ' a la cesta'
+            i18n.phrase(
+              quantity === 1
+                ? 'Añadir {count} unidad de {name} a la cesta'
+                : 'Añadir {count} unidades de {name} a la cesta',
+              { count: quantity, name: product.name }
+            )
           "
         >
           {{ i18n.t('product.add_to_cart') }} →

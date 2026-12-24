@@ -2,16 +2,16 @@
   class="navbar"
   [class.scrolled]="scrolled"
   [class.transparent-section]="transparentSection"
-  aria-label="Navegación principal"
+  [attr.aria-label]="i18n.phrase('Navegación principal')"
 >
   <div class="navbar-shell">
-    <div class="navbar-utility" aria-label="Contacto y redes sociales">
+    <div class="navbar-utility" [attr.aria-label]="i18n.phrase('Contacto y redes sociales')">
       <div class="utility-links">
         <a
           class="utility-link utility-contact-link"
           href="tel:932325508"
-          aria-label="Llamar al 93 232 55 08"
-          title="Teléfono"
+          [attr.aria-label]="i18n.phrase('Llamar al 93 232 55 08')"
+          [title]="i18n.phrase('Teléfono')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -25,7 +25,7 @@
           href="https://wa.me/34932325508"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Contactar por WhatsApp"
+          [attr.aria-label]="i18n.phrase('Contactar por WhatsApp')"
           title="WhatsApp"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -43,7 +43,7 @@
           href="https://www.google.com/maps/search/?api=1&amp;query=Calle%20Marina%2C%20237%2C%2008013%20Barcelona"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Ver Cal Sardà en Google Maps"
+          [attr.aria-label]="i18n.phrase('Ver Cal Sardà en Google Maps')"
           title="Google Maps"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -58,7 +58,7 @@
           href="https://www.facebook.com/sardabcn/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Cal Sardà en Facebook"
+          [attr.aria-label]="i18n.phrase('Cal Sardà en Facebook')"
           title="Facebook"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -73,7 +73,7 @@
           href="https://www.instagram.com/sardabcn/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Cal Sardà en Instagram"
+          [attr.aria-label]="i18n.phrase('Cal Sardà en Instagram')"
           title="Instagram"
         >
           <svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -91,9 +91,9 @@
         [routerLink]="['/']"
         [fragment]="'inicio'"
         class="navbar-logo"
-        aria-label="Cal Sardà, inicio"
+        [attr.aria-label]="i18n.phrase('Cal Sardà, inicio')"
       >
-        <span class="logo-small">DESDE 1930</span>
+        <span class="logo-small">{{ i18n.phrase('DESDE 1930') }}</span>
         <span class="logo-main">CAL SARDÀ</span>
       </a>
 
@@ -137,13 +137,13 @@
               <button
                 class="search-clear"
                 type="button"
-                aria-label="Borrar búsqueda"
+                [attr.aria-label]="i18n.phrase('Borrar búsqueda')"
                 (click)="clearSearch(searchInput)"
               >
                 ×
               </button>
             }
-            <button type="submit" aria-label="Buscar">
+            <button type="submit" [attr.aria-label]="i18n.phrase('Buscar')">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="10.8" cy="10.8" r="6.8" />
                 <path d="m16 16 5 5" />
@@ -156,22 +156,28 @@
               class="search-results"
               id="header-search-results"
               role="region"
-              aria-label="Resultados de búsqueda"
+              [attr.aria-label]="i18n.phrase('Resultados de búsqueda')"
             >
               <div class="search-results-heading">
-                <span>Productos</span>
+                <span>{{ i18n.phrase('Productos') }}</span>
                 <span>{{
                   searchLoading()
-                    ? 'Buscando…'
-                    : searchResults.length +
-                      (searchResults.length === 1 ? ' resultado' : ' resultados')
+                    ? i18n.phrase('Buscando…')
+                    : i18n.phrase(
+                        searchResults.length === 1 ? '{count} resultado' : '{count} resultados',
+                        { count: searchResults.length }
+                      )
                 }}</span>
               </div>
 
               @if (searchLoading()) {
-                <p class="search-no-results" role="status">Cargando productos…</p>
+                <p class="search-no-results" role="status">{{ i18n.t('nav.search_loading') }}</p>
               } @else if (searchResults.length) {
-                <div class="search-result-list" role="listbox" aria-label="Productos encontrados">
+                <div
+                  class="search-result-list"
+                  role="listbox"
+                  [attr.aria-label]="i18n.phrase('Productos encontrados')"
+                >
                   @for (product of searchResults; track product.number; let index = $index) {
                     <a
                       class="search-result"
@@ -186,7 +192,7 @@
                       <img [ngSrc]="product.image" width="48" height="52" alt="" />
                       <span class="search-result-info">
                         <strong>{{ product.name }}</strong>
-                        <small>{{ product.category }}</small>
+                        <small>{{ i18n.translateCategory(product.category) }}</small>
                       </span>
                       <strong class="search-result-price">{{ product.price.toFixed(2) }} €</strong>
                     </a>
@@ -271,13 +277,13 @@
     >
       <div class="mega-menu-heading">
         <div>
-          <span>CAL SARDÀ · DESDE 1930</span>
-          <h2 id="site-menu-title">Descubre nuestra tienda</h2>
+          <span>{{ i18n.phrase('CAL SARDÀ · DESDE 1930') }}</span>
+          <h2 id="site-menu-title">{{ i18n.phrase('Descubre nuestra tienda') }}</h2>
         </div>
         <button
           class="mega-menu-close"
           type="button"
-          aria-label="Cerrar menú"
+          [attr.aria-label]="i18n.t('nav.close_menu')"
           (click)="closeMobileMenu()"
         >
           ×
@@ -326,7 +332,7 @@
             ngSrc="/images/gallery/passi-02.jpg"
             fill
             sizes="(max-width: 991px) 100vw, 30vw"
-            alt="Interior de Cal Sardà con mostrador y estanterías de productos"
+            [alt]="i18n.phrase('Interior de Cal Sardà con mostrador y estanterías de productos')"
           />
           <span class="menu-feature-overlay">
             <span>{{ i18n.t('nav.menu_feature_eyebrow') }}</span>
@@ -409,7 +415,7 @@
             <span class="cart-product-category"> {{ i18n.t('nav.cart_product') }} </span>
 
             <h3>
-              {{ product.name }}
+              {{ i18n.phrase(product.name) }}
               @if (product.customLot) {
                 <span
                   style="
@@ -428,9 +434,8 @@
             @if (product.customLot) {
               <div style="font-size: 11px; color: #6a5a4d; margin-top: 2px">
                 <span>📦 {{ product.customLot.packagingName }}</span> ({{
-                  product.customLot.items.length
-                }}
-                artículos)
+                  i18n.phrase('{count} artículos', { count: product.customLot.items.length })
+                }})
               </div>
             }
 
@@ -445,7 +450,9 @@
               (click)="
                 decreaseCartItem(product.cartItemId || product.name, product.quantity, product.name)
               "
-              [attr.aria-label]="'Restar una unidad de ' + product.name"
+              [attr.aria-label]="
+                i18n.phrase('Restar una unidad de {name}', { name: i18n.phrase(product.name) })
+              "
             >
               −
             </button>
@@ -465,7 +472,9 @@
                   product.image
                 )
               "
-              [attr.aria-label]="'Añadir una unidad de ' + product.name"
+              [attr.aria-label]="
+                i18n.phrase('Añadir una unidad de {name}', { name: i18n.phrase(product.name) })
+              "
             >
               +
             </button>
@@ -477,7 +486,9 @@
             class="cart-product-delete"
             type="button"
             (click)="deleteCartItem(product.cartItemId || product.name, product.name)"
-            [attr.aria-label]="'Eliminar ' + product.name + ' de la cesta'"
+            [attr.aria-label]="
+              i18n.phrase('Eliminar {name} de la cesta', { name: i18n.phrase(product.name) })
+            "
           >
             {{ i18n.t('nav.cart_delete') }}
           </button>
@@ -493,7 +504,7 @@
   @if (cartService.products().length > 0) {
     <!-- Recomanació del colmado / Amb què combina millor? -->
     @if (cartPairings().length > 0) {
-      <div class="cart-cross-sell" aria-label="Recomendaciones del colmado">
+      <div class="cart-cross-sell" [attr.aria-label]="i18n.phrase('Recomendaciones del colmado')">
         <span class="cart-cross-sell-title">
           {{ i18n.currentLang() === 'ca' ? 'Amb què combina millor?' : '¿Con qué combina mejor?' }}
         </span>
@@ -515,8 +526,8 @@
                 type="button"
                 class="btn-add-cross-sell"
                 (click)="addPairingFromCart(item)"
-                [attr.aria-label]="'Añadir ' + item.name + ' a la cesta'"
-                title="Añadir recomendación"
+                [attr.aria-label]="i18n.phrase('Añadir {name} a la cesta', { name: item.name })"
+                [title]="i18n.phrase('Añadir recomendación')"
               >
                 +
               </button>

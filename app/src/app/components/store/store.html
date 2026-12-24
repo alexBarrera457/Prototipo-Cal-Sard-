@@ -29,7 +29,11 @@
   </p>
 
   <div class="store-toolbar">
-    <div class="store-categories" role="group" aria-label="Filtrar productos por categoría">
+    <div
+      class="store-categories"
+      role="group"
+      [attr.aria-label]="i18n.phrase('Filtrar productos por categoría')"
+    >
       @for (category of categoryFilters; track category.value) {
         <button
           type="button"
@@ -46,7 +50,11 @@
       }
     </div>
 
-    <div class="store-dietary-filters" role="group" aria-label="Filtrar por alérgenos y dietas">
+    <div
+      class="store-dietary-filters"
+      role="group"
+      [attr.aria-label]="i18n.phrase('Filtrar por alérgenos y dietas')"
+    >
       <span class="dietary-label">
         {{ i18n.currentLang() === 'ca' ? 'Al·lèrgens & Dietes:' : 'Alérgenos & Dietas:' }}
       </span>
@@ -163,7 +171,10 @@
 
           <div class="store-product-info">
             <div>
-              <div class="store-dietary-badges" aria-label="Información dietética">
+              <div
+                class="store-dietary-badges"
+                [attr.aria-label]="i18n.phrase('Información dietética')"
+              >
                 @if (product.featured) {
                   <span
                     class="badge-featured"
@@ -207,14 +218,14 @@
                       [title]="
                         i18n.currentLang() === 'ca'
                           ? 'Atenció: conté al·lèrgens registrats a les teves preferències (' +
-                            conflicts.join(', ') +
+                            i18n.localize(conflicts).join(', ') +
                             ')'
                           : 'Atención: contiene alérgenos registrados en tus preferencias (' +
-                            conflicts.join(', ') +
+                            i18n.localize(conflicts).join(', ') +
                             ')'
                       "
                     >
-                      ⚠️ {{ conflicts.join(', ') }}
+                      ⚠️ {{ i18n.localize(conflicts).join(', ') }}
                     </span>
                   }
                 }

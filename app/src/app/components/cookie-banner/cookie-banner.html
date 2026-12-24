@@ -2,13 +2,13 @@
   <aside
     class="cookie-banner"
     role="region"
-    aria-label="Consentimiento de cookies"
+    [attr.aria-label]="i18n.phrase('Consentimiento de cookies')"
     aria-live="polite"
   >
     <div class="cookie-banner-inner">
       <div class="cookie-banner-content">
         <div class="cookie-banner-header">
-          <span class="cookie-badge">CAL SARDÀ · PRIVACIDAD</span>
+          <span class="cookie-badge">{{ i18n.phrase('CAL SARDÀ · PRIVACIDAD') }}</span>
           <h2 class="cookie-banner-title">{{ i18n.t('cookies.banner_title') }}</h2>
         </div>
         <p class="cookie-banner-text">
@@ -63,7 +63,7 @@
     <div class="cookie-preferences-dialog">
       <div class="cookie-modal-header">
         <div>
-          <span class="cookie-badge">CAL SARDÀ · CONFIGURACIÓN</span>
+          <span class="cookie-badge">{{ i18n.phrase('CAL SARDÀ · CONFIGURACIÓN') }}</span>
           <h2 id="cookie-modal-title" class="cookie-modal-title">
             {{ i18n.t('cookies.modal_title') }}
           </h2>

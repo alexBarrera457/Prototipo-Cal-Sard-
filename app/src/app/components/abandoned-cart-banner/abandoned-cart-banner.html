@@ -2,7 +2,7 @@
   <aside
     class="abandoned-cart-banner"
     role="region"
-    aria-label="Recuperación de cesta pendiente"
+    [attr.aria-label]="i18n.phrase('Recuperación de cesta pendiente')"
     aria-live="polite"
   >
     <div class="banner-content">
@@ -16,9 +16,13 @@
           {{ i18n.t('abandoned_cart.banner_desc') }}
           @if (abandonedCart.pendingCount() > 0) {
             <span class="banner-summary">
-              ({{ abandonedCart.pendingCount() }}
-              {{ abandonedCart.pendingCount() === 1 ? 'producto' : 'productos' }} ·
-              <strong>{{ formatCurrency(abandonedCart.pendingTotal()) }}</strong
+              ({{
+                i18n.phrase(
+                  abandonedCart.pendingCount() === 1 ? '{count} producto' : '{count} productos',
+                  { count: abandonedCart.pendingCount() }
+                )
+              }}
+              · <strong>{{ formatCurrency(abandonedCart.pendingTotal()) }}</strong
               >)
             </span>
           }
@@ -30,7 +34,7 @@
           type="button"
           class="btn-resume-cart"
           (click)="abandonedCart.resumeCart()"
-          aria-label="Retomar compra de la cesta pendiente"
+          [attr.aria-label]="i18n.phrase('Retomar compra de la cesta pendiente')"
         >
           {{ i18n.t('abandoned_cart.btn_resume') }} →
         </button>
@@ -39,7 +43,7 @@
           class="btn-dismiss-cart"
           (click)="abandonedCart.dismissBanner()"
           [attr.aria-label]="i18n.t('abandoned_cart.btn_dismiss')"
-          title="Descartar aviso"
+          [title]="i18n.phrase('Descartar aviso')"
         >
           ✕
         </button>
