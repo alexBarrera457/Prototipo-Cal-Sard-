@@ -12,6 +12,7 @@
     "build": "npm run build --workspace=@cal-sarda/app",
     "test": "npm test --workspace=@cal-sarda/app -- --watch=false",
     "test:watch": "npm test --workspace=@cal-sarda/app",
+    "test:db": "node --test scripts/supabase-policies.test.mjs",
     "test:e2e": "playwright test",
     "generate:seo": "node scripts/generate-seo-files.mjs",
     "generate:seed": "node scripts/generate-supabase-seed.mjs",
@@ -20,6 +21,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.64.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
