@@ -392,6 +392,59 @@ describe('SupabaseOrdersRepository', () => {
     expect(all[0].customer.email).toBe('montserrat@test.cat');
   });
 
+  describe('scheduled date, time slot and customer notes', () => {
+    const scheduledOrder: Order = {
+      reference: 'CS-2026-1225',
+      customer: { name: 'Núria', email: 'nuria@test.cat' },
+      items: [{ name: 'Pernil ibèric', price: 20, quantity: 1 }],
+      subtotal: 20,
+      total: 20,
+      fulfillment: 'pickup',
+      status: 'recibido',
+      scheduledDate: '2026-12-29',
+      scheduledTimeSlot: '17:00 - 19:00',
+      notes: 'Tallat ben fi, si us plau',
+    };
+    const schedule = {
+      scheduledDate: '2026-12-29',
+      scheduledTimeSlot: '17:00 - 19:00',
+      notes: 'Tallat ben fi, si us plau',
+    };
+
+    it('are stored in Supabase and read back by the workshop and the customer', async () => {
+      const client = createMockSupabaseClient();
+      await new SupabaseOrdersRepository(client).saveOrder(scheduledOrder);
+
+      // Otro navegador, sin nada en memoria
+      const repo = new SupabaseOrdersRepository(client);
+      expect(await repo.getOrder('CS-2026-1225')).toMatchObject(schedule);
+      expect((await repo.getAllOrders())[0]).toMatchObject(schedule);
+    });
+
+    it('survive changing the status and weighing the products', async () => {
+      const client = createMockSupabaseClient();
+      await new SupabaseOrdersRepository(client).saveOrder(scheduledOrder);
+
+      const repo = new SupabaseOrdersRepository(client);
+      await repo.updateOrderStatus('CS-2026-1225', 'en_preparacion');
+      const [order] = await repo.getAllOrders();
+      const updated = await repo.updateOrder({ ...order, total: 21.5 });
+
+      expect(updated).toMatchObject({ ...schedule, total: 21.5, status: 'en_preparacion' });
+    });
+
+    it('does not show the internal reference of older orders as a customer note', async () => {
+      const client = createMockSupabaseClient();
+      const repo = new SupabaseOrdersRepository(client);
+      await repo.saveOrder({ ...scheduledOrder, notes: undefined });
+      expect((await repo.getOrder('CS-2026-1225'))?.notes).toBeUndefined();
+
+      client.ordersDb[0].notes = 'Ref: CS-2026-1225';
+      expect((await repo.getOrder('CS-2026-1225'))?.notes).toBeUndefined();
+      expect((await repo.getAllOrders())[0].notes).toBeUndefined();
+    });
+  });
+
   it('falls back to memory repository gracefully when Supabase client is null', async () => {
     const fallbackRepo = new InMemoryOrdersRepository();
     const repo = new SupabaseOrdersRepository(null, fallbackRepo);

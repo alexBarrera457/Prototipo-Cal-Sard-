@@ -408,6 +408,33 @@ export class SupabaseOrdersRepository implements OrdersRepository {
     this.fallbackRepo = fallbackRepo ?? new InMemoryOrdersRepository();
   }
 
+  /** Al actualizar se reescribe entero: un campo que falte aquí se borra del pedido guardado. */
+  private toShippingAddress(order: Order): Record<string, unknown> {
+    return {
+      reference: order.reference,
+      fulfillment: order.fulfillment,
+      shippingZoneLabel: order.shippingZoneLabel,
+      shippingCost: order.shippingCost,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      couponCode: order.couponCode,
+      giftCardDiscount: order.giftCardDiscount,
+      giftCardCode: order.giftCardCode,
+      address: order.customer.address ?? null,
+      postalCode: order.customer.postalCode ?? null,
+      city: order.customer.city ?? null,
+      estimatedDate: order.estimatedDate,
+      scheduledDate: order.scheduledDate,
+      scheduledTimeSlot: order.scheduledTimeSlot,
+      paymentMethod: order.paymentMethod,
+    };
+  }
+
+  /** Los pedidos antiguos guardaban en 'notes' su referencia, que no es una nota del cliente. */
+  private toCustomerNotes(notes: string | null, reference: unknown): string | undefined {
+    return notes && notes !== `Ref: ${reference}` ? notes : undefined;
+  }
+
   async saveOrder(order: Order): Promise<Order> {
     if (!this.supabase) {
       return this.fallbackRepo.saveOrder(order);
@@ -439,25 +466,10 @@ export class SupabaseOrdersRepository implements OrdersRepository {
         customer_name: order.customer.name,
         customer_email: order.customer.email,
         customer_phone: order.customer.phone ?? null,
-        shipping_address: {
-          reference: order.reference,
-          fulfillment: order.fulfillment,
-          shippingZoneLabel: order.shippingZoneLabel,
-          shippingCost: order.shippingCost,
-          subtotal: order.subtotal,
-          discount: order.discount,
-          couponCode: order.couponCode,
-          giftCardDiscount: order.giftCardDiscount,
-          giftCardCode: order.giftCardCode,
-          address: order.customer.address ?? null,
-          postalCode: order.customer.postalCode ?? null,
-          city: order.customer.city ?? null,
-          estimatedDate: order.estimatedDate,
-          paymentMethod: order.paymentMethod,
-        },
+        shipping_address: this.toShippingAddress(order),
         status: order.status ?? 'confirmed',
         total: order.total,
-        notes: order.reference ? `Ref: ${order.reference}` : null,
+        notes: order.notes ?? null,
       };
 
       const { data: orderData, error: orderError } = await this.supabase
@@ -570,6 +582,9 @@ export class SupabaseOrdersRepository implements OrdersRepository {
         fulfillment: (shipping['fulfillment'] as FulfillmentMethod) ?? 'pickup',
         shippingZoneLabel: (shipping['shippingZoneLabel'] as string) ?? undefined,
         estimatedDate: (shipping['estimatedDate'] as string) ?? undefined,
+        scheduledDate: (shipping['scheduledDate'] as string) ?? undefined,
+        scheduledTimeSlot: (shipping['scheduledTimeSlot'] as string) ?? undefined,
+        notes: this.toCustomerNotes(data.notes, shipping['reference']),
         paymentMethod: (shipping['paymentMethod'] as string) ?? undefined,
         status: data.status,
         createdAt: data.created_at,
@@ -643,6 +658,9 @@ export class SupabaseOrdersRepository implements OrdersRepository {
           fulfillment: shipping.fulfillment ?? 'pickup',
           shippingZoneLabel: shipping.shippingZoneLabel,
           estimatedDate: shipping.estimatedDate,
+          scheduledDate: shipping.scheduledDate,
+          scheduledTimeSlot: shipping.scheduledTimeSlot,
+          notes: this.toCustomerNotes(d.notes, shipping.reference),
           paymentMethod: shipping.paymentMethod,
           status: d.status,
           createdAt: d.created_at,
@@ -703,22 +721,7 @@ export class SupabaseOrdersRepository implements OrdersRepository {
       };
 
       if (order.subtotal !== undefined || order.shippingCost !== undefined || ref) {
-        updateData['shipping_address'] = {
-          reference: order.reference,
-          fulfillment: order.fulfillment,
-          shippingZoneLabel: order.shippingZoneLabel,
-          shippingCost: order.shippingCost,
-          subtotal: order.subtotal,
-          discount: order.discount,
-          couponCode: order.couponCode,
-          giftCardDiscount: order.giftCardDiscount,
-          giftCardCode: order.giftCardCode,
-          address: order.customer.address ?? null,
-          postalCode: order.customer.postalCode ?? null,
-          city: order.customer.city ?? null,
-          estimatedDate: order.estimatedDate,
-          paymentMethod: order.paymentMethod,
-        };
+        updateData['shipping_address'] = this.toShippingAddress(order);
       }
 
       let query = this.supabase.from('orders').update(updateData);
