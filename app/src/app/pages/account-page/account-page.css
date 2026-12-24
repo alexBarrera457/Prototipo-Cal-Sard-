@@ -1800,6 +1800,24 @@
     padding: 34px 24px;
   }
 }
+@media (max-width: 560px) {
+  .user-header {
+    flex-wrap: wrap;
+  }
+  .user-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .user-info h2 {
+    font-size: 21px;
+  }
+  .user-header-actions {
+    flex-basis: 100%;
+  }
+  .sign-out-button {
+    width: 100%;
+  }
+}
 @media (max-width: 380px) {
   .account-actions {
     align-items: flex-start;
