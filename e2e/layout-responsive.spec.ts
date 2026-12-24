@@ -58,3 +58,38 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+test.describe('Maquetación en móvil (375 px)', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  /** Comprueba que cada elemento queda dentro del contenedor, sin contar su relleno. */
+  async function expectInside(page: Page, container: string, items: string): Promise<void> {
+    await expect(page.locator(items).first()).toBeVisible();
+    const cut = await page.locator(container).evaluate((box, selector) => {
+      const style = getComputedStyle(box);
+      const rect = box.getBoundingClientRect();
+      const left = rect.left + parseFloat(style.paddingLeft);
+      const right = rect.right - parseFloat(style.paddingRight);
+      return [...document.querySelectorAll(selector)]
+        .filter((el) => {
+          const item = el.getBoundingClientRect();
+          return item.left < left - 1 || item.right > right + 1;
+        })
+        .map((el) => el.textContent?.trim());
+    }, items);
+    expect(cut).toEqual([]);
+  }
+
+  for (const role of ['Admin', 'Cliente']) {
+    test(`«Cerrar sesión» se ve entero en Mi cuenta (${role})`, async ({ page }) => {
+      await page.goto('/cuenta');
+      await page.click(`.demo-chip:has-text("${role}")`);
+      await expectInside(page, '.login-card', '.sign-out-button');
+    });
+  }
+
+  test('los filtros de Clientes se ven enteros', async ({ page }) => {
+    await openAsAdmin(page, '/admin/clientes');
+    await expectInside(page, '.customers-toolbar', '.customers-toolbar .filter-pill');
+  });
+});
