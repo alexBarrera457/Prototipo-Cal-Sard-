@@ -102,7 +102,7 @@ export class GiftCardPage {
 
   submitPurchase(): void {
     if (!this.recipientName.trim() || !this.recipientEmail.trim() || !this.senderName.trim()) {
-      this.showToast('Por favor, completa los campos obligatorios (*).');
+      this.showToast(this.i18n.phrase('Por favor, completa los campos obligatorios (*).'));
       return;
     }
 

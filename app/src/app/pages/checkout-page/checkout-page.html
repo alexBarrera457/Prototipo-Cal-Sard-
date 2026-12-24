@@ -101,7 +101,7 @@
             <div class="info-group highlight-box">
               <span class="info-label">{{ i18n.t('checkout.estimated_date_label') }}</span>
               <p class="estimated-time">
-                {{ order.estimatedDate }}
+                {{ i18n.phrase(order.estimatedDate ?? '') }}
               </p>
               @if (order.scheduledDate) {
                 <p
@@ -145,7 +145,7 @@
             <div class="info-group highlight-box">
               <span class="info-label">{{ i18n.t('checkout.payment_instructions') }}</span>
               <p class="payment-instructions">
-                <strong>{{ order.paymentMethod }}</strong>
+                <strong>{{ i18n.phrase(order.paymentMethod ?? '') }}</strong>
               </p>
               @if (order.paymentStatus === 'confirmed') {
                 <p class="payment-confirmed-badge">
@@ -164,9 +164,9 @@
             <div class="payment-notice">
               <p>
                 @if (order.paymentStatus === 'confirmed') {
-                  <strong>Transacción completada:</strong> El importe de
-                  <strong>{{ order.total.toFixed(2) }} €</strong> ha sido procesado correctamente
-                  mediante pasarela segura.
+                  <strong>{{ i18n.phrase('Transacción completada:') }}</strong>
+                  {{ i18n.phrase('El importe de') }} <strong>{{ order.total.toFixed(2) }} €</strong>
+                  {{ i18n.phrase('ha sido procesado correctamente mediante pasarela segura.') }}
                 } @else {
                   @if (i18n.currentLang() === 'ca') {
                     <strong>Sense cobraments anticipats al web:</strong> L'import de
@@ -205,11 +205,11 @@
               <div class="item-name-cell">
                 <img
                   [src]="item.image ?? '/images/history.jpg'"
-                  [alt]="item.name"
+                  [alt]="i18n.phrase(item.name)"
                   class="item-thumb"
                 />
                 <div>
-                  <strong>{{ item.name }}</strong>
+                  <strong>{{ i18n.phrase(item.name) }}</strong>
                   @if (item.productNumber) {
                     <small>Ref. {{ item.productNumber }}</small>
                   }
@@ -345,7 +345,9 @@
                     required
                   />
                   @if (errors().name) {
-                    <p class="field-error" id="name-error" role="alert">{{ errors().name }}</p>
+                    <p class="field-error" id="name-error" role="alert">
+                      {{ i18n.phrase(errors().name ?? '') }}
+                    </p>
                   }
                 </label>
                 <label>
@@ -361,7 +363,9 @@
                     required
                   />
                   @if (errors().email) {
-                    <p class="field-error" id="email-error" role="alert">{{ errors().email }}</p>
+                    <p class="field-error" id="email-error" role="alert">
+                      {{ i18n.phrase(errors().email ?? '') }}
+                    </p>
                   }
                 </label>
                 <label>
@@ -377,7 +381,9 @@
                     required
                   />
                   @if (errors().phone) {
-                    <p class="field-error" id="phone-error" role="alert">{{ errors().phone }}</p>
+                    <p class="field-error" id="phone-error" role="alert">
+                      {{ i18n.phrase(errors().phone ?? '') }}
+                    </p>
                   }
                 </label>
               </div>
@@ -429,7 +435,7 @@
                     />
                     @if (errors().address) {
                       <p class="field-error" id="address-error" role="alert">
-                        {{ errors().address }}
+                        {{ i18n.phrase(errors().address ?? '') }}
                       </p>
                     }
                   </label>
@@ -446,7 +452,7 @@
                     />
                     @if (errors().postalCode) {
                       <p class="field-error" id="postalCode-error" role="alert">
-                        {{ errors().postalCode }}
+                        {{ i18n.phrase(errors().postalCode ?? '') }}
                       </p>
                     }
                   </label>
@@ -462,7 +468,9 @@
                       required
                     />
                     @if (errors().city) {
-                      <p class="field-error" id="city-error" role="alert">{{ errors().city }}</p>
+                      <p class="field-error" id="city-error" role="alert">
+                        {{ i18n.phrase(errors().city ?? '') }}
+                      </p>
                     }
                   </label>
                 </div>
@@ -528,7 +536,7 @@
                   <div
                     class="time-slots-grid"
                     role="radiogroup"
-                    aria-label="Franjas horarias disponibles"
+                    [attr.aria-label]="i18n.phrase('Franjas horarias disponibles')"
                   >
                     @for (slot of availableTimeSlots(); track slot.id) {
                       <button
@@ -639,7 +647,9 @@
                         [attr.aria-invalid]="errors().cardNumber ? 'true' : null"
                       />
                       @if (errors().cardNumber) {
-                        <p class="field-error" role="alert">{{ errors().cardNumber }}</p>
+                        <p class="field-error" role="alert">
+                          {{ i18n.phrase(errors().cardNumber ?? '') }}
+                        </p>
                       }
                     </label>
                     <div class="card-details-row">
@@ -653,7 +663,9 @@
                           [attr.aria-invalid]="errors().cardExp ? 'true' : null"
                         />
                         @if (errors().cardExp) {
-                          <p class="field-error" role="alert">{{ errors().cardExp }}</p>
+                          <p class="field-error" role="alert">
+                            {{ i18n.phrase(errors().cardExp ?? '') }}
+                          </p>
                         }
                       </label>
                       <label>
@@ -666,7 +678,9 @@
                           [attr.aria-invalid]="errors().cardCvc ? 'true' : null"
                         />
                         @if (errors().cardCvc) {
-                          <p class="field-error" role="alert">{{ errors().cardCvc }}</p>
+                          <p class="field-error" role="alert">
+                            {{ i18n.phrase(errors().cardCvc ?? '') }}
+                          </p>
                         }
                       </label>
                     </div>
@@ -686,7 +700,9 @@
                         [attr.aria-invalid]="errors().bizumPhone ? 'true' : null"
                       />
                       @if (errors().bizumPhone) {
-                        <p class="field-error" role="alert">{{ errors().bizumPhone }}</p>
+                        <p class="field-error" role="alert">
+                          {{ i18n.phrase(errors().bizumPhone ?? '') }}
+                        </p>
                       }
                     </label>
                   </div>
@@ -809,7 +825,7 @@
                   <span class="error-icon">⚠️</span>
                   <div>
                     <strong>{{ i18n.t('checkout.payment_failed') }}</strong>
-                    <p>{{ pErr }}</p>
+                    <p>{{ i18n.phrase(pErr) }}</p>
                   </div>
                 </div>
               }
@@ -853,10 +869,13 @@
               track product.cartItemId || product.name + '_' + $index
             ) {
               <article class="summary-product">
-                <img [src]="product.image ?? '/images/history.jpg'" [alt]="product.name" />
+                <img
+                  [src]="product.image ?? '/images/history.jpg'"
+                  [alt]="i18n.phrase(product.name)"
+                />
                 <div>
                   <h3>
-                    {{ product.name }}
+                    {{ i18n.phrase(product.name) }}
                     @if (product.customLot) {
                       <span
                         class="badge-custom-lot"
@@ -896,11 +915,14 @@
                         <div style="font-size: 11px; color: #53453b; margin-top: 2px">
                           @if (product.customLot.recipientName) {
                             <span
-                              >Per a / Para: <strong>{{ product.customLot.recipientName }}</strong>
+                              >{{ i18n.phrase('Para:') }}
+                              <strong>{{ product.customLot.recipientName }}</strong>
                             </span>
                           }
                           @if (product.customLot.senderName) {
-                            <span>(De: {{ product.customLot.senderName }})</span>
+                            <span
+                              >({{ i18n.phrase('De:') }} {{ product.customLot.senderName }})</span
+                            >
                           }
                         </div>
                       }
@@ -917,7 +939,10 @@
           </div>
 
           <!-- Bloque de Cupón Promocional -->
-          <div class="checkout-coupon-box" aria-label="Aplicar cupón de descuento">
+          <div
+            class="checkout-coupon-box"
+            [attr.aria-label]="i18n.phrase('Aplicar cupón de descuento')"
+          >
             @if (!appliedCoupon()) {
               <div class="coupon-input-group">
                 <input
@@ -932,7 +957,7 @@
                   class="coupon-input"
                   (keyup.enter)="applyCoupon()"
                   id="checkout-coupon-input"
-                  aria-label="Código promocional"
+                  [attr.aria-label]="i18n.phrase('Código promocional')"
                 />
                 <button
                   type="button"
@@ -951,7 +976,7 @@
                     <strong class="applied-code">{{ appliedCoupon()?.code }}</strong>
                     <span class="applied-desc">
                       @if (appliedCoupon()?.discountType === 'percentage') {
-                        -{{ appliedCoupon()?.discountValue }}% de descuento
+                        -{{ appliedCoupon()?.discountValue }}% {{ i18n.phrase('de descuento') }}
                       } @else {
                         -{{ appliedCoupon()?.discountValue?.toFixed(2) }} €
                       }
@@ -962,9 +987,9 @@
                   type="button"
                   class="btn-remove-coupon"
                   (click)="removeCoupon()"
-                  title="Eliminar cupón"
+                  [title]="i18n.phrase('Eliminar cupón')"
                   id="btn-remove-coupon"
-                  aria-label="Eliminar cupón"
+                  [attr.aria-label]="i18n.phrase('Eliminar cupón')"
                 >
                   ✕
                 </button>
@@ -973,7 +998,7 @@
 
             @if (couponError(); as err) {
               <p class="coupon-message coupon-error" role="alert" id="coupon-error-msg">
-                <span>⚠️</span> {{ err }}
+                <span>⚠️</span> {{ i18n.phrase(err) }}
               </p>
             }
             @if (couponSuccess(); as success) {
@@ -986,7 +1011,7 @@
           <!-- Bloque de Tarjeta Regalo (#64) -->
           <div
             class="checkout-coupon-box checkout-gift-card-box"
-            aria-label="Canjear tarjeta regalo"
+            [attr.aria-label]="i18n.phrase('Canjear tarjeta regalo')"
           >
             @if (!appliedGiftCard()) {
               <div class="coupon-input-group" id="gift-card-input-group">
@@ -1002,7 +1027,7 @@
                   class="coupon-input"
                   (keyup.enter)="applyGiftCard()"
                   id="checkout-gift-card-input"
-                  aria-label="Código de tarjeta regalo"
+                  [attr.aria-label]="i18n.phrase('Código de tarjeta regalo')"
                 />
                 <button
                   type="button"
@@ -1020,7 +1045,7 @@
                   <div>
                     <strong class="applied-code">{{ appliedGiftCard()?.code }}</strong>
                     <span class="applied-desc">
-                      Saldo restante tras canje:
+                      {{ i18n.phrase('Saldo restante tras canje:') }}
                       {{ appliedGiftCard()?.remainingBalance?.toFixed(2) }} €
                     </span>
                   </div>
@@ -1029,9 +1054,9 @@
                   type="button"
                   class="btn-remove-coupon"
                   (click)="removeGiftCard()"
-                  title="Eliminar tarjeta regalo"
+                  [title]="i18n.phrase('Eliminar tarjeta regalo')"
                   id="btn-remove-gift-card"
-                  aria-label="Eliminar tarjeta regalo"
+                  [attr.aria-label]="i18n.phrase('Eliminar tarjeta regalo')"
                 >
                   ✕
                 </button>
@@ -1040,7 +1065,7 @@
 
             @if (giftCardError(); as err) {
               <p class="coupon-message coupon-error" role="alert" id="gift-card-error-msg">
-                <span>⚠️</span> {{ err }}
+                <span>⚠️</span> {{ i18n.phrase(err) }}
               </p>
             }
             @if (giftCardSuccess(); as success) {

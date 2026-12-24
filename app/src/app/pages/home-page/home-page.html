@@ -23,7 +23,7 @@
       <figure class="home-story-image">
         <img
           src="/images/gallery/passi-05.jpg"
-          alt="Una de las generaciones de Cal Sardà en el interior de la tienda"
+          [alt]="i18n.phrase('Una de las generaciones de Cal Sardà en el interior de la tienda')"
           loading="lazy"
           decoding="async"
         />
@@ -36,7 +36,10 @@
         </figcaption>
       </figure>
     </div>
-    <ol class="home-story-timeline" aria-label="Momentos de la historia de Cal Sardà">
+    <ol
+      class="home-story-timeline"
+      [attr.aria-label]="i18n.phrase('Momentos de la historia de Cal Sardà')"
+    >
       <li>
         <strong>1930</strong><span>{{ i18n.t('home.timeline_1930') }}</span>
       </li>
@@ -44,7 +47,8 @@
         <strong>1958</strong><span>{{ i18n.t('home.timeline_1958') }}</span>
       </li>
       <li>
-        <strong>Hoy</strong><span>{{ i18n.t('home.timeline_today') }}</span>
+        <strong>{{ i18n.phrase('Hoy') }}</strong
+        ><span>{{ i18n.t('home.timeline_today') }}</span>
       </li>
     </ol>
   </section>
@@ -79,7 +83,7 @@
             <a
               [routerLink]="['/tienda-online/producto', product.slug || product.number]"
               class="featured-card-media"
-              [attr.aria-label]="'Ver ficha de ' + product.name"
+              [attr.aria-label]="i18n.phrase('Ver ficha de {name}', { name: product.name })"
             >
               @if (product.image) {
                 <img
@@ -92,8 +96,10 @@
               } @else {
                 <div class="featured-image-placeholder">📦</div>
               }
-              <span class="featured-star-badge" aria-label="Producto seleccionado"
-                >⭐ Selección</span
+              <span
+                class="featured-star-badge"
+                [attr.aria-label]="i18n.phrase('Producto seleccionado')"
+                >⭐ {{ i18n.phrase('Selección') }}</span
               >
             </a>
 
@@ -122,7 +128,9 @@
                   type="button"
                   class="btn-featured-add"
                   (click)="addToCart(product, $event)"
-                  [attr.aria-label]="'Añadir ' + product.name + ' a la cesta'"
+                  [attr.aria-label]="
+                    i18n.phrase('Añadir {name} a la cesta', { name: product.name })
+                  "
                 >
                   <span>🛒</span>
                   <span>{{ i18n.currentLang() === 'ca' ? 'Afegir' : 'Añadir' }}</span>
@@ -159,19 +167,19 @@
           class="home-category-card"
           [routerLink]="['/tienda-online']"
           [queryParams]="{ buscar: category.search }"
-          [attr.aria-label]="'Descubre ' + category.title"
+          [attr.aria-label]="i18n.phrase('Descubre {name}', { name: i18n.phrase(category.title) })"
         >
           <img
             [src]="category.image"
-            [alt]="category.alt"
+            [alt]="i18n.phrase(category.alt)"
             [attr.fetchpriority]="index === 0 ? 'high' : null"
             loading="lazy"
             decoding="async"
           />
           <span class="home-category-index">0{{ index + 1 }}</span>
           <span class="home-category-copy">
-            <small>{{ category.label }}</small>
-            <strong>{{ category.title }}</strong>
+            <small>{{ i18n.phrase(category.label) }}</small>
+            <strong>{{ i18n.phrase(category.title) }}</strong>
           </span>
           <span class="home-category-arrow" aria-hidden="true">↗</span>
         </a>
@@ -198,11 +206,11 @@
     <a
       class="home-gifts-image"
       [routerLink]="['/lotes-y-cestas-gourmet']"
-      aria-label="Descubre los lotes gourmet de Cal Sardà"
+      [attr.aria-label]="i18n.phrase('Descubre los lotes gourmet de Cal Sardà')"
     >
       <img
         src="/images/gift-lots/lote-gourmet-clasico.jpg"
-        alt="Lote gourmet preparado con dulces y productos selectos"
+        [alt]="i18n.phrase('Lote gourmet preparado con dulces y productos selectos')"
         loading="lazy"
         decoding="async"
       />
@@ -218,7 +226,7 @@
     <div class="home-visit-details">
       <div>
         <span>{{ i18n.t('home.visit_come') }}</span>
-        <p>Calle Marina, 237<br />08013 Barcelona</p>
+        <p>{{ i18n.phrase('Calle Marina, 237') }}<br />08013 Barcelona</p>
       </div>
       <div>
         <span>{{ i18n.t('home.visit_hours_title') }}</span>

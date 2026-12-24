@@ -1,7 +1,7 @@
 <section class="b2b-quote-section" id="generador-proformas" aria-labelledby="b2b-generator-title">
   <div class="b2b-container">
     <header class="b2b-header">
-      <span class="b2b-eyebrow">OBRADOR CAL SARDÀ · SERVICIO A EMPRESAS</span>
+      <span class="b2b-eyebrow">{{ tr('OBRADOR CAL SARDÀ · SERVICIO A EMPRESAS') }}</span>
       <h2 id="b2b-generator-title">{{ i18n.t('b2b.quote_title') }}</h2>
       <p class="b2b-subtitle">
         {{ i18n.t('b2b.quote_subtitle') }}
@@ -21,7 +21,7 @@
         <div class="b2b-summary-proforma">
           <div class="proforma-detail-grid">
             <div>
-              <span>Empresa:</span>
+              <span>{{ tr('Empresa:') }}</span>
               <strong>{{ inv.customer.companyName || companyName }}</strong>
             </div>
             <div>
@@ -29,11 +29,11 @@
               <strong>{{ inv.customer.taxId || cif }}</strong>
             </div>
             <div>
-              <span>Lote:</span>
-              <strong>{{ selectedLot().name }} (x{{ quantity() }})</strong>
+              <span>{{ tr('Lote:') }}</span>
+              <strong>{{ tr(selectedLot().name) }} (x{{ quantity() }})</strong>
             </div>
             <div>
-              <span>Importe total:</span>
+              <span>{{ tr('Importe total:') }}</span>
               <strong class="proforma-total-amount">{{ formatCurrency(inv.total) }}</strong>
             </div>
           </div>
@@ -41,11 +41,11 @@
           <div class="bank-details-box">
             <h4>{{ i18n.t('b2b.bank_info_title') }}</h4>
             <div class="bank-row">
-              <span>Entidad bancaria:</span>
+              <span>{{ tr('Entidad bancaria:') }}</span>
               <strong>CaixaBank</strong>
             </div>
             <div class="bank-row">
-              <span>Beneficiario:</span>
+              <span>{{ tr('Beneficiario:') }}</span>
               <strong>Cal Sardà Obrador Gastronòmic S.L.</strong>
             </div>
             <div class="bank-row">
@@ -57,7 +57,7 @@
               <strong>CAIXESBBXXX</strong>
             </div>
             <div class="bank-row">
-              <span>Concepto a indicar:</span>
+              <span>{{ tr('Concepto a indicar:') }}</span>
               <strong class="bank-concept">{{ inv.invoiceNumber }} - {{ companyName }}</strong>
             </div>
           </div>
@@ -102,21 +102,21 @@
                   (keydown.space)="selectLot(lot)"
                 >
                   @if (lot.badge) {
-                    <span class="lot-badge">{{ lot.badge }}</span>
+                    <span class="lot-badge">{{ tr(lot.badge) }}</span>
                   }
                   <div class="lot-img-wrapper">
-                    <img [src]="lot.image" [alt]="lot.name" loading="lazy" />
+                    <img [src]="lot.image" [alt]="tr(lot.name)" loading="lazy" />
                   </div>
                   <div class="lot-card-info">
-                    <h4>{{ lot.name }}</h4>
-                    <p class="lot-desc">{{ lot.description }}</p>
+                    <h4>{{ tr(lot.name) }}</h4>
+                    <p class="lot-desc">{{ tr(lot.description) }}</p>
                     <div class="lot-highlights">
                       @for (hl of lot.highlights; track hl) {
-                        <span class="hl-tag">{{ hl }}</span>
+                        <span class="hl-tag">{{ tr(hl) }}</span>
                       }
                     </div>
                     <div class="lot-price-tag">
-                      <strong>{{ formatCurrency(lot.price) }}</strong> / unidad
+                      <strong>{{ formatCurrency(lot.price) }}</strong> {{ tr('/ unidad') }}
                     </div>
                   </div>
                 </div>
@@ -131,7 +131,11 @@
               <h3>{{ i18n.t('b2b.quantity_label') }}</h3>
             </div>
             <div class="quantity-controller">
-              <div class="quantity-pills" role="group" aria-label="Cantidades frecuentes">
+              <div
+                class="quantity-pills"
+                role="group"
+                [attr.aria-label]="tr('Cantidades frecuentes')"
+              >
                 @for (preset of [15, 30, 50, 100]; track preset) {
                   <button
                     type="button"
@@ -139,19 +143,19 @@
                     [class.active]="quantity() === preset"
                     (click)="setQuantity(preset)"
                   >
-                    {{ preset }} lotes
+                    {{ tr('{count} lotes', { count: preset }) }}
                   </button>
                 }
               </div>
               <div class="quantity-custom">
-                <label for="b2b-qty-input">O introduce otra cantidad:</label>
+                <label for="b2b-qty-input">{{ tr('O introduce otra cantidad:') }}</label>
                 <div class="qty-input-group">
                   <button
                     type="button"
                     class="qty-btn"
                     (click)="setQuantity(quantity() - 1)"
                     [disabled]="quantity() <= 1"
-                    aria-label="Restar 1"
+                    [attr.aria-label]="tr('Restar 1')"
                   >
                     -
                   </button>
@@ -166,7 +170,7 @@
                     type="button"
                     class="qty-btn"
                     (click)="setQuantity(quantity() + 1)"
-                    aria-label="Sumar 1"
+                    [attr.aria-label]="tr('Sumar 1')"
                   >
                     +
                   </button>
@@ -180,9 +184,13 @@
                 <span class="discount-pct">-{{ discountPercent() }}%</span>
                 <span class="discount-txt">
                   @if (discountPercent() === 5) {
-                    Descuento aplicado: 3% encargo anticipado + 2% volumen (+1.800 €)
+                    {{ tr('Descuento aplicado: 3% encargo anticipado + 2% volumen (+1.800 €)') }}
                   } @else {
-                    Descuento aplicado: 3% encargo anticipado (Supera 1.800 € para +2% adicional)
+                    {{
+                      tr(
+                        'Descuento aplicado: 3% encargo anticipado (Supera 1.800 € para +2% adicional)'
+                      )
+                    }}
                   }
                 </span>
               </div>
@@ -202,7 +210,7 @@
                   id="companyName"
                   type="text"
                   [(ngModel)]="companyName"
-                  placeholder="Ej. Nova Solucions Tecnològiques S.L."
+                  [placeholder]="tr('Ej. Nuevas Soluciones Tecnológicas S.L.')"
                   required
                 />
               </div>
@@ -213,7 +221,7 @@
                   id="cif"
                   type="text"
                   [(ngModel)]="cif"
-                  placeholder="Ej. B67123456"
+                  [placeholder]="tr('Ej. B67123456')"
                   required
                 />
               </div>
@@ -224,7 +232,7 @@
                   id="contactEmail"
                   type="email"
                   [(ngModel)]="contactEmail"
-                  placeholder="compras@empresa.com"
+                  [placeholder]="tr('compras@empresa.com')"
                   required
                 />
               </div>
@@ -235,7 +243,7 @@
                   id="fiscalAddress"
                   type="text"
                   [(ngModel)]="fiscalAddress"
-                  placeholder="Calle, número, piso"
+                  [placeholder]="tr('Calle, número, piso')"
                   required
                 />
               </div>
@@ -282,7 +290,9 @@
                   id="deliveryNotes"
                   rows="2"
                   [(ngModel)]="deliveryNotes"
-                  placeholder="Especificaciones de entrega, horario preferente o dedicatoria..."
+                  [placeholder]="
+                    tr('Especificaciones de entrega, horario preferente o dedicatoria...')
+                  "
                 ></textarea>
               </div>
             </div>
@@ -292,43 +302,46 @@
         <!-- Columna Derecha: Resumen Económico Sticky y Generación -->
         <aside class="b2b-summary-col">
           <div class="budget-sticky-card">
-            <h3>Resumen del Presupuesto B2B</h3>
+            <h3>{{ tr('Resumen del Presupuesto B2B') }}</h3>
 
             <div class="budget-lot-preview">
               <div class="preview-img">
-                <img [src]="selectedLot().image" [alt]="selectedLot().name" />
+                <img [src]="selectedLot().image" [alt]="tr(selectedLot().name)" />
               </div>
               <div class="preview-info">
-                <strong>{{ selectedLot().name }}</strong>
-                <p>{{ quantity() }} unidades × {{ formatCurrency(selectedLot().price) }}</p>
+                <strong>{{ tr(selectedLot().name) }}</strong>
+                <p>
+                  {{ tr('{count} unidades', { count: quantity() }) }} ×
+                  {{ formatCurrency(selectedLot().price) }}
+                </p>
               </div>
             </div>
 
             <div class="budget-lines">
               <div class="line-row">
-                <span>Subtotal PVP:</span>
+                <span>{{ tr('Subtotal PVP:') }}</span>
                 <span>{{ formatCurrency(grossSubtotal()) }}</span>
               </div>
               <div class="line-row discount-row">
-                <span>Descuento B2B ({{ discountPercent() }}%):</span>
+                <span>{{ tr('Descuento B2B ({percent}%):', { percent: discountPercent() }) }}</span>
                 <span>-{{ formatCurrency(discountAmount()) }}</span>
               </div>
               <div class="line-row total-row">
-                <span>Base total neta:</span>
+                <span>{{ tr('Base total neta:') }}</span>
                 <span class="total-price">{{ formatCurrency(netBase()) }}</span>
               </div>
             </div>
 
             <div class="budget-features">
-              <div class="feat-item">✓ Factura proforma con validez de 30 días</div>
-              <div class="feat-item">✓ IVA desglosado en PDF</div>
-              <div class="feat-item">✓ Pago por transferencia bancaria</div>
-              <div class="feat-item">✓ Entrega en sede corporativa o tienda</div>
+              <div class="feat-item">✓ {{ tr('Factura proforma con validez de 30 días') }}</div>
+              <div class="feat-item">✓ {{ tr('IVA desglosado en PDF') }}</div>
+              <div class="feat-item">✓ {{ tr('Pago por transferencia bancaria') }}</div>
+              <div class="feat-item">✓ {{ tr('Entrega en sede corporativa o tienda') }}</div>
             </div>
 
             @if (errorMessage()) {
               <div class="budget-error-msg" role="alert">
-                {{ errorMessage() }}
+                {{ tr(errorMessage()) }}
               </div>
             }
 
@@ -345,9 +358,9 @@
               }
             </button>
             <p class="budget-legal-hint">
-              * El pedido quedará registrado en el obrador como
-              <em>Pendiente de transferencia B2B</em>. Podrás descargar la proforma en PDF al
-              instante.
+              {{ tr('* El pedido quedará registrado en el obrador como') }}
+              <em>{{ tr('Pendiente de transferencia B2B') }}</em
+              >. {{ tr('Podrás descargar la proforma en PDF al instante.') }}
             </p>
           </div>
         </aside>

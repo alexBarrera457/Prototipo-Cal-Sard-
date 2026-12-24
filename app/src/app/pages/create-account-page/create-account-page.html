@@ -15,7 +15,7 @@
       </div>
     </section>
 
-    <section class="form-card" aria-label="Formulario para crear una cuenta">
+    <section class="form-card" [attr.aria-label]="i18n.phrase('Formulario para crear una cuenta')">
       @if (accountCreated) {
         <div class="success-message" role="status" aria-live="polite">
           <span class="success-mark" aria-hidden="true">✓</span>
@@ -59,7 +59,7 @@
 
         @if (errorMessage) {
           <div class="form-error-alert" role="alert">
-            <span aria-hidden="true">⚠️</span> {{ errorMessage }}
+            <span aria-hidden="true">⚠️</span> {{ i18n.phrase(errorMessage) }}
           </div>
         }
 
@@ -93,7 +93,7 @@
               name="email"
               type="email"
               autocomplete="email"
-              placeholder="nombre@ejemplo.com"
+              [placeholder]="i18n.phrase('nombre@ejemplo.com')"
               required
               email
               [(ngModel)]="email"
@@ -137,7 +137,7 @@
                   name="address"
                   type="text"
                   autocomplete="street-address"
-                  placeholder="Calle, número, piso"
+                  [placeholder]="i18n.phrase('Calle, número, piso')"
                   [(ngModel)]="address"
                 />
               </div>

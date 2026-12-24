@@ -10,7 +10,7 @@
       <header class="modal-header">
         <div class="header-icon" aria-hidden="true">🔔</div>
         <div class="header-titles">
-          <span class="modal-kicker">CAL SARDÀ · DESDE 1930</span>
+          <span class="modal-kicker">{{ i18n.phrase('CAL SARDÀ · DESDE 1930') }}</span>
           <h2 id="stock-alert-modal-title" class="modal-title">
             {{ i18n.t('stock_alert.modal_title') }}
           </h2>
@@ -49,7 +49,9 @@
             <span class="status-icon">✓</span>
             <div>
               <strong>{{ getSuccessMessage() }}</strong>
-              <p class="status-sub">Gràcies per la teva confiança en el nostre colmado artesà.</p>
+              <p class="status-sub">
+                {{ i18n.phrase('Gracias por confiar en nuestro colmado artesano.') }}
+              </p>
             </div>
           </div>
         } @else if (submissionState() === 'duplicate') {
@@ -58,8 +60,11 @@
             <div>
               <strong>{{ i18n.t('stock_alert.already_subscribed') }}</strong>
               <p class="status-sub">
-                No et preocupis, rebràs l'avís automàticament tan bon punt el tendero reactivi
-                l'estoc.
+                {{
+                  i18n.phrase(
+                    'No te preocupes, recibirás el aviso automáticamente en cuanto vuelva a haber existencias.'
+                  )
+                }}
               </p>
             </div>
           </div>

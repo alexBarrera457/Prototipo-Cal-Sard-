@@ -366,6 +366,11 @@ export class Navbar {
     this.menuTriggerElement = null;
   }
 
+  /** Anuncia un cambio de la cesta a los lectores de pantalla en el idioma activo. */
+  private announceCart(message: string, name: string, total = 0): void {
+    this.cartLiveMessage.set(this.i18n.phrase(message, { name: this.i18n.phrase(name), total }));
+  }
+
   increaseCartItem(
     name: string,
     price: number,
@@ -374,23 +379,23 @@ export class Navbar {
     image?: string,
   ): void {
     this.cartService.addToCart(name, price, 1, productNumber, image);
-    this.cartLiveMessage.set(`${name}: una unidad añadida. Total: ${currentQuantity + 1}.`);
+    this.announceCart('{name}: una unidad añadida. Total: {total}.', name, currentQuantity + 1);
   }
 
   decreaseCartItem(identifier: string, currentQuantity: number, name?: string): void {
     this.cartService.removeFromCart(identifier);
     const label = name || identifier;
     if (currentQuantity > 1) {
-      this.cartLiveMessage.set(`${label}: una unidad restada. Total: ${currentQuantity - 1}.`);
+      this.announceCart('{name}: una unidad restada. Total: {total}.', label, currentQuantity - 1);
     } else {
-      this.cartLiveMessage.set(`${label} eliminado de la cesta.`);
+      this.announceCart('{name} eliminado de la cesta.', label);
     }
   }
 
   deleteCartItem(identifier: string, name?: string): void {
     this.cartService.deleteCartItem(identifier);
     const label = name || identifier;
-    this.cartLiveMessage.set(`${label} eliminado de la cesta.`);
+    this.announceCart('{name} eliminado de la cesta.', label);
     void this.loadCartPairings();
   }
 
@@ -408,10 +413,10 @@ export class Navbar {
     const currentQuantity =
       this.cartService.products().find((p) => p.name === item.name)?.quantity ?? 0;
     this.cartService.addToCart(item.name, item.price, 1, item.number, item.image);
-    this.cartLiveMessage.set(
-      this.i18n.currentLang() === 'ca'
-        ? `${item.name}: afegit a la cistella. Total: ${currentQuantity + 1}.`
-        : `${item.name}: una unidad añadida. Total: ${currentQuantity + 1}.`,
+    this.announceCart(
+      '{name}: una unidad añadida. Total: {total}.',
+      item.name,
+      currentQuantity + 1,
     );
     void this.loadCartPairings();
   }

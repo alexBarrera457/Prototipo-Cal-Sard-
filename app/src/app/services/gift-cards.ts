@@ -357,20 +357,20 @@ export class GiftCardsService {
 
   checkBalance(code: string): GiftCardValidationResult {
     if (!code || !code.trim()) {
-      return { valid: false, balance: 0, message: 'Introdueix un codi de targeta regal.' };
+      return { valid: false, balance: 0, message: 'Introduce un código de tarjeta regalo.' };
     }
 
     const card = this.getGiftCard(code);
     if (!card) {
-      return { valid: false, balance: 0, message: 'Targeta regal no trobada o inexistent.' };
+      return { valid: false, balance: 0, message: 'Tarjeta regalo no encontrada o inexistente.' };
     }
 
     if (!card.isActive) {
-      return { valid: false, balance: 0, message: 'Aquesta targeta regal no està activa.' };
+      return { valid: false, balance: 0, message: 'Esta tarjeta regalo no está activa.' };
     }
 
     if (card.currentBalance <= 0) {
-      return { valid: false, balance: 0, message: 'Aquesta targeta regal no té saldo restant.' };
+      return { valid: false, balance: 0, message: 'Esta tarjeta regalo no tiene saldo restante.' };
     }
 
     return {
@@ -388,7 +388,7 @@ export class GiftCardsService {
         success: false,
         redeemedAmount: 0,
         remainingBalance: 0,
-        error: 'Targeta regal no vàlida o inactiva.',
+        error: 'Tarjeta regalo no válida o inactiva.',
       };
     }
 
@@ -397,7 +397,7 @@ export class GiftCardsService {
         success: false,
         redeemedAmount: 0,
         remainingBalance: card.currentBalance,
-        error: 'L’import a canviar ha de ser superior a 0 €.',
+        error: 'El importe a canjear debe ser superior a 0 €.',
       };
     }
 

@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { BlogPost } from '@cal-sarda/domain';
 import { BlogService } from '../../services/blog';
 import { I18nService } from '../../services/i18n';
+import { BLOG_CA } from '../../i18n/blog-ca';
 import { SeoService } from '../../services/seo';
 
 @Component({
@@ -16,7 +17,13 @@ export class BlogPage {
   private readonly seo = inject(SeoService);
   public readonly i18n = inject(I18nService);
 
-  readonly articles: BlogPost[] = this.blogService.getArticles();
+  private readonly localizedArticles = computed(() =>
+    this.i18n.localize(this.blogService.getArticles(), BLOG_CA),
+  );
+
+  get articles(): BlogPost[] {
+    return this.localizedArticles();
+  }
 
   constructor() {
     this.seo.setMeta({

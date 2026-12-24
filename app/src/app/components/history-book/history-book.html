@@ -1,4 +1,4 @@
-<section class="history-book" aria-label="Libro interactivo: historia de Cal Sardà">
+<section class="history-book" [attr.aria-label]="tr('Libro interactivo: historia de Cal Sardà')">
   <div class="history-book-topline" aria-hidden="true">
     <span>Cal Sardà</span>
   </div>
@@ -7,7 +7,9 @@
     class="history-book-leaf"
     [class.turn-forward]="isTurning() && pageDirection === 'forward'"
     [class.turn-backward]="isTurning() && pageDirection === 'backward'"
-    [attr.aria-label]="'Página ' + (currentPage + 1) + ' de ' + pages.length"
+    [attr.aria-label]="
+      tr('Página {page} de {total}', { page: currentPage + 1, total: pages.length })
+    "
   >
     <figure class="history-book-photo">
       <img
@@ -30,25 +32,27 @@
     </div>
   </article>
 
-  <nav class="history-book-controls" aria-label="Navegación del libro">
+  <nav class="history-book-controls" [attr.aria-label]="tr('Navegación del libro')">
     <button
       class="history-book-arrow"
       type="button"
       (click)="showPage(currentPage - 1)"
       [disabled]="currentPage === 0"
-      aria-label="Ver página anterior"
+      [attr.aria-label]="tr('Ver página anterior')"
     >
       <span aria-hidden="true">←</span>
-      <span class="history-book-arrow-label">Anterior</span>
+      <span class="history-book-arrow-label">{{ tr('Anterior') }}</span>
     </button>
 
-    <div class="history-book-index" aria-label="Elegir una página">
+    <div class="history-book-index" [attr.aria-label]="tr('Elegir una página')">
       @for (bookPage of pages; track $index) {
         <button
           type="button"
           [class.is-active]="currentPage === $index"
           [attr.aria-current]="currentPage === $index ? 'page' : null"
-          [attr.aria-label]="'Ir a la página ' + ($index + 1) + ': ' + bookPage.title"
+          [attr.aria-label]="
+            tr('Ir a la página {page}: {title}', { page: $index + 1, title: bookPage.title })
+          "
           (click)="showPage($index)"
         >
           <span></span>
@@ -67,9 +71,9 @@
       type="button"
       (click)="showPage(currentPage + 1)"
       [disabled]="currentPage === pages.length - 1"
-      aria-label="Ver página siguiente"
+      [attr.aria-label]="tr('Ver página siguiente')"
     >
-      <span class="history-book-arrow-label">Siguiente</span>
+      <span class="history-book-arrow-label">{{ tr('Siguiente') }}</span>
       <span aria-hidden="true">→</span>
     </button>
   </nav>
