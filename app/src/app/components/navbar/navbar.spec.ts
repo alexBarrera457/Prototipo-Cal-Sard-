@@ -92,7 +92,7 @@ describe('Navbar', () => {
 
     component.onLanguageChange(event);
 
-    expect(component.languageNotice).toContain('inglés');
+    expect(component.languageNotice).toBe('Este idioma todavía no está disponible.');
     expect(component.selectedLanguage).toBe('es');
     expect(mockSelect.value).toBe('es');
   });

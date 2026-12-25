@@ -5,9 +5,9 @@ import { ActivatedRoute, provideRouter, Router, TitleStrategy } from '@angular/r
 import { Component, type Type } from '@angular/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BLOG_CA } from '../i18n/blog-ca';
-import { BRAND_CA } from '../i18n/brand-ca';
-import { PHRASES_CA } from '../i18n/phrases-ca';
+import { BLOG_PHRASES } from '../i18n/blog';
+import { BRAND_PHRASES } from '../i18n/brand';
+import { PHRASES } from '../i18n/phrases';
 import { routes } from '../app.routes';
 import { B2bQuoteGeneratorComponent } from '../components/b2b-quote-generator/b2b-quote-generator';
 import { HistoryBookComponent } from '../components/history-book/history-book';
@@ -17,24 +17,35 @@ import { GiftCardsService } from './gift-cards';
 import { I18nService } from './i18n';
 import { LocalizedTitleStrategy } from './localized-title.strategy';
 
-/** Textos que se escriben igual en los dos idiomas. */
-const SAME_IN_BOTH = new Set(
-  [
-    ...Object.entries({ ...PHRASES_CA, ...BLOG_CA, ...BRAND_CA })
-      .filter(([es, ca]) => es === ca)
-      .map(([es]) => es),
-    'Cal Sardà',
-    'NIF / CIF *',
-    'Marta Izquierdo Sardà',
-    'Barcelona',
-    'Marta Garcia',
-    'Blog',
-    'Mapa web',
-    '· 4 min de lectura',
-    '· 5 min de lectura',
-    '📥 Generar Factura Proforma B2B (PDF)',
-  ].map((text) => text.trim()),
-);
+type Translation = 'ca' | 'fr';
+
+const TRANSLATIONS: Translation[] = ['ca', 'fr'];
+
+const allPhrases = (lang: Translation) => ({
+  ...PHRASES[lang],
+  ...BLOG_PHRASES[lang],
+  ...BRAND_PHRASES[lang],
+});
+
+/** Textos que se escriben igual en castellano y en el otro idioma. */
+const sameInBoth = (lang: Translation) =>
+  new Set(
+    [
+      ...Object.entries(allPhrases(lang))
+        .filter(([es, translated]) => es === translated)
+        .map(([es]) => es),
+      'Cal Sardà',
+      'NIF / CIF *',
+      'Marta Izquierdo Sardà',
+      'Barcelona',
+      'Marta Garcia',
+      'Blog',
+      'Mapa web',
+      '· 4 min de lectura',
+      '· 5 min de lectura',
+      '📥 Generar Factura Proforma B2B (PDF)',
+    ].map((text) => text.trim()),
+  );
 
 /** Todo lo que lee una persona: texto visible y etiquetas de accesibilidad. */
 function readableTexts(root: HTMLElement): string[] {
@@ -51,20 +62,21 @@ function readableTexts(root: HTMLElement): string[] {
   return texts.map((text) => text.replace(/\s+/g, ' ').trim()).filter((t) => /\p{L}{3}/u.test(t));
 }
 
-function untranslated(component: Type<unknown>): string[] {
+function untranslated(component: Type<unknown>, lang: Translation): string[] {
   const i18n = TestBed.inject(I18nService);
   const fixture = TestBed.createComponent(component);
   i18n.setLanguage('es');
   fixture.detectChanges();
   const spanish = new Set(readableTexts(fixture.nativeElement));
-  i18n.setLanguage('ca');
+  i18n.setLanguage(lang);
   fixture.detectChanges();
+  const same = sameInBoth(lang);
   const texts = readableTexts(fixture.nativeElement);
   expect(texts.length).toBeGreaterThan(0);
-  return texts.filter((text) => spanish.has(text) && !SAME_IN_BOTH.has(text));
+  return texts.filter((text) => spanish.has(text) && !same.has(text));
 }
 
-describe('Textos en catalán', () => {
+describe('Textos traducidos', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
@@ -110,20 +122,27 @@ describe('Textos en catalán', () => {
     });
   });
 
-  it('conserva los huecos de cada texto y no deja traducciones vacías', () => {
+  it('tiene en francés todo lo que está en catalán', () => {
+    const missing = Object.keys(allPhrases('ca')).filter(
+      (text) => !Object.hasOwn(allPhrases('fr'), text),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it.each(TRANSLATIONS)('conserva los huecos y no deja traducciones vacías (%s)', (lang) => {
     const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
-    for (const [es, ca] of Object.entries({ ...PHRASES_CA, ...BLOG_CA, ...BRAND_CA })) {
-      expect(ca.trim(), es).not.toBe('');
-      expect(holes(ca), es).toEqual(holes(es));
+    for (const [es, translated] of Object.entries(allPhrases(lang))) {
+      expect(translated.trim(), es).not.toBe('');
+      expect(holes(translated), es).toEqual(holes(es));
     }
   });
 
   const publicRoutes = routes.filter((route) => route.path !== 'admin');
 
-  it('tiene en catalán el título de todas las páginas públicas', () => {
+  it.each(TRANSLATIONS)('traduce el título de todas las páginas públicas (%s)', (lang) => {
     const missing = publicRoutes
       .map((route) => route.title)
-      .filter((title) => typeof title === 'string' && !Object.hasOwn(PHRASES_CA, title));
+      .filter((title) => typeof title === 'string' && !Object.hasOwn(PHRASES[lang], title));
     expect(missing).toEqual([]);
   });
 
@@ -131,29 +150,33 @@ describe('Textos en catalán', () => {
     .map((route) => route.data?.['page'] as string | undefined)
     .filter((page): page is string => !!page);
 
-  it.each(brandPages)('no deja textos en castellano en la página «%s»', (page) => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { data: of({ page }), snapshot: { routeConfig: { path: page } } },
-        },
-      ],
-    });
-    expect(untranslated(BrandPage)).toEqual([]);
-  });
+  const inEveryLanguage = <T>(items: T[]) =>
+    items.flatMap((item) => TRANSLATIONS.map((lang) => ({ item, lang })));
 
-  it.each([
-    ['libro de historia', HistoryBookComponent],
-    ['generador de proformas', B2bQuoteGeneratorComponent],
-    ['blog', BlogPage],
-  ] as Array<[string, Type<unknown>]>)('no deja textos en castellano en: %s', (_name, type) => {
+  it.each(inEveryLanguage(brandPages))(
+    'traduce la página «$item» ($lang)',
+    ({ item: page, lang }) => {
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          {
+            provide: ActivatedRoute,
+            useValue: { data: of({ page }), snapshot: { routeConfig: { path: page } } },
+          },
+        ],
+      });
+      expect(untranslated(BrandPage, lang)).toEqual([]);
+    },
+  );
+
+  it.each(
+    inEveryLanguage<Type<unknown>>([HistoryBookComponent, B2bQuoteGeneratorComponent, BlogPage]),
+  )('traduce $item.name ($lang)', ({ item: type, lang }) => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    expect(untranslated(type)).toEqual([]);
+    expect(untranslated(type, lang)).toEqual([]);
   });
 
-  it('mantiene los datos del titular en los textos legales en catalán', () => {
+  it.each(TRANSLATIONS)('mantiene los datos del titular en los textos legales (%s)', (lang) => {
     for (const page of ['avis-legal', 'condicions-generals']) {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
@@ -165,13 +188,16 @@ describe('Textos en catalán', () => {
           },
         ],
       });
-      TestBed.inject(I18nService).setLanguage('ca');
+      TestBed.inject(I18nService).setLanguage(lang);
       const fixture = TestBed.createComponent(BrandPage);
       expect(fixture.componentInstance.page.intro).toContain('47912103K');
     }
   });
 
-  it('mete en la cesta el nombre original del lote aunque la web esté en catalán', () => {
+  it.each([
+    { lang: 'ca', shown: 'Lot gurmet clàssic' },
+    { lang: 'fr', shown: 'Coffret gourmand classique' },
+  ] as const)('mete en la cesta el nombre original del lote ($lang)', ({ lang, shown }) => {
     const page = 'lots-i-cistelles-gurmet';
     TestBed.configureTestingModule({
       providers: [
@@ -182,10 +208,10 @@ describe('Textos en catalán', () => {
         },
       ],
     });
-    TestBed.inject(I18nService).setLanguage('ca');
+    TestBed.inject(I18nService).setLanguage(lang);
     const { componentInstance } = TestBed.createComponent(BrandPage);
     const lot = componentInstance.page.giftLots!.find((l) => l.slug === 'lote-gourmet-clasico')!;
-    expect(lot.name).toBe('Lot gurmet clàssic');
+    expect(lot.name).toBe(shown);
     componentInstance.addGiftLotToCart(lot);
     const names = componentInstance['cartService'].products().map((p) => p.name);
     expect(names).toContain('Lote gourmet clásico');

@@ -182,8 +182,9 @@ export class CheckoutPage implements OnInit {
   }
 
   private closedReason(dateStr: string): string | null {
-    const lang = this.i18n.currentLang() === 'ca' ? 'ca' : 'es';
-    return dateStr ? getClosedReason(new Date(dateStr + 'T12:00:00'), lang) : null;
+    return dateStr
+      ? getClosedReason(new Date(dateStr + 'T12:00:00'), this.i18n.currentLang())
+      : null;
   }
 
   initDefaultSlot(): void {
@@ -397,9 +398,8 @@ export class CheckoutPage implements OnInit {
   }
 
   get shippingZoneLabel(): string {
-    const isCa = this.i18n.currentLang() === 'ca';
     if (this.fulfillment === 'pickup') {
-      return isCa ? 'Recollida a la botiga (gratuït)' : 'Recogida en tienda (gratis)';
+      return this.i18n.phrase('Recogida en tienda (gratis)');
     }
 
     const settings =
@@ -408,25 +408,25 @@ export class CheckoutPage implements OnInit {
     const isFree = settings.freeShippingThreshold > 0 && subtotal >= settings.freeShippingThreshold;
 
     if (isFree) {
-      return isCa ? 'Enviament gratuït' : 'Envío gratuito';
+      return this.i18n.phrase('Envío gratuito');
     }
 
     const cp = this.customer.postalCode.trim();
     if (this.isValidPostalCode(cp)) {
       if (this.isBarcelonaCityPostalCode(cp)) {
         const costStr = settings.shippingCostBcn.toFixed(2).replace('.', ',');
-        return isCa ? `Barcelona ciutat (${costStr} €)` : `Barcelona ciudad (${costStr} €)`;
+        return this.i18n.phrase('Barcelona ciudad ({cost} €)', { cost: costStr });
       }
       if (this.isCataloniaPostalCode(cp)) {
         const costStr = settings.shippingCostCatalonia.toFixed(2).replace('.', ',');
-        return isCa ? `Catalunya (${costStr} €)` : `Cataluña (${costStr} €)`;
+        return this.i18n.phrase('Cataluña ({cost} €)', { cost: costStr });
       }
       const costStr = settings.shippingCostPeninsula.toFixed(2).replace('.', ',');
-      return isCa ? `Resta península (${costStr} €)` : `Resto península (${costStr} €)`;
+      return this.i18n.phrase('Resto península ({cost} €)', { cost: costStr });
     }
 
     const defaultCostStr = settings.shippingCostCatalonia.toFixed(2).replace('.', ',');
-    return isCa ? `Estimat (${defaultCostStr} €)` : `Estimado (${defaultCostStr} €)`;
+    return this.i18n.phrase('Estimado ({cost} €)', { cost: defaultCostStr });
   }
 
   get finalTotal(): number {
@@ -439,11 +439,7 @@ export class CheckoutPage implements OnInit {
     this.couponSuccess.set(null);
     const code = this.couponCodeInput.trim();
     if (!code) {
-      this.couponError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'Introdueix un codi de cupó.'
-          : 'Introduce un código de cupón.',
-      );
+      this.couponError.set(this.i18n.phrase('Introduce un código de cupón.'));
       return;
     }
 
@@ -472,9 +468,10 @@ export class CheckoutPage implements OnInit {
         : `-${result.discountAmount.toFixed(2)} €`;
 
     this.couponSuccess.set(
-      this.i18n.currentLang() === 'ca'
-        ? `Cupó ${result.coupon!.code} aplicat: ${desc}`
-        : `Cupón ${result.coupon!.code} aplicado con éxito: ${desc}`,
+      this.i18n.phrase('Cupón {code} aplicado con éxito: {discount}', {
+        code: result.coupon!.code,
+        discount: desc,
+      }),
     );
   }
 
@@ -490,21 +487,14 @@ export class CheckoutPage implements OnInit {
     this.giftCardSuccess.set(null);
     const code = this.giftCardCodeInput.trim().toUpperCase();
     if (!code) {
-      this.giftCardError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'Introdueix un codi de targeta regal.'
-          : 'Introduce un código de tarjeta regalo.',
-      );
+      this.giftCardError.set(this.i18n.phrase('Introduce un código de tarjeta regalo.'));
       return;
     }
 
     const res = await this.giftCardsService.checkBalance(code);
     if (!res.valid || !res.card) {
       this.giftCardError.set(
-        res.message ||
-          (this.i18n.currentLang() === 'ca'
-            ? 'Targeta regal no vàlida o sense saldo.'
-            : 'Tarjeta regalo no válida o sin saldo restante.'),
+        res.message || this.i18n.phrase('Tarjeta regalo no válida o sin saldo restante.'),
       );
       return;
     }
@@ -524,9 +514,14 @@ export class CheckoutPage implements OnInit {
     });
 
     this.giftCardSuccess.set(
-      this.i18n.currentLang() === 'ca'
-        ? `Targeta ${res.card.code} aplicada: -${appliedAmount.toFixed(2)} € (Saldo restant: ${remainingBalance.toFixed(2)} €)`
-        : `Tarjeta ${res.card.code} aplicada con éxito: -${appliedAmount.toFixed(2)} € (Saldo restante: ${remainingBalance.toFixed(2)} €)`,
+      this.i18n.phrase(
+        'Tarjeta {code} aplicada con éxito: -{amount} € (Saldo restante: {balance} €)',
+        {
+          code: res.card.code,
+          amount: appliedAmount.toFixed(2),
+          balance: remainingBalance.toFixed(2),
+        },
+      ),
     );
   }
 
@@ -656,39 +651,27 @@ export class CheckoutPage implements OnInit {
     }
 
     if (!this.selectedSlotDate) {
-      errs.slotDate =
-        this.i18n.currentLang() === 'ca'
-          ? 'La data de recollida o lliurament és obligatòria.'
-          : 'La fecha de entrega o recogida es obligatoria.';
+      errs.slotDate = this.i18n.phrase('La fecha de entrega o recogida es obligatoria.');
     } else {
       const closedReason = this.closedReason(this.selectedSlotDate);
       if (closedReason) {
         errs.slotDate = closedReason;
       } else if (this.selectedSlotDate < this.minSlotDate) {
-        errs.slotDate =
-          this.i18n.currentLang() === 'ca'
-            ? this.fulfillment === 'delivery'
-              ? 'El repartiment a domicili requereix un mínim de 24 hores d’antelació.'
-              : 'La data seleccionada no compleix el marge mínim de preparació (mín. 2h).'
-            : this.fulfillment === 'delivery'
-              ? 'El reparto a domicilio requiere un mínimo de 24 horas de antelación.'
-              : 'La fecha seleccionada no cumple el margen mínimo de preparación (mín. 2h).';
+        errs.slotDate = this.i18n.phrase(
+          this.fulfillment === 'delivery'
+            ? 'El reparto a domicilio requiere un mínimo de 24 horas de antelación.'
+            : 'La fecha seleccionada no cumple el margen mínimo de preparación (mín. 2h).',
+        );
       }
     }
 
     if (!this.selectedTimeSlot) {
-      errs.slotTime =
-        this.i18n.currentLang() === 'ca'
-          ? 'Has de triar una franja horària concertada.'
-          : 'Debes elegir una franja horaria concertada.';
+      errs.slotTime = this.i18n.phrase('Debes elegir una franja horaria concertada.');
     } else if (
       !errs.slotDate &&
       !this.availableTimeSlots().some((s) => s.id === this.selectedTimeSlot && s.available)
     ) {
-      errs.slotTime =
-        this.i18n.currentLang() === 'ca'
-          ? 'Aquesta franja ja no està disponible. Tria’n una altra.'
-          : 'Esta franja ya no está disponible. Elige otra.';
+      errs.slotTime = this.i18n.phrase('Esta franja ya no está disponible. Elige otra.');
     }
 
     this.errors.set(errs);
@@ -818,6 +801,7 @@ export class CheckoutPage implements OnInit {
         notes: this.orderNotes.trim() || undefined,
         paymentMethod: this.paymentsService.getMethodLabel(
           this.paymentMethod,
+          // Lo lee la tienda en el pedido: en catalán o, para el resto de idiomas, en castellano.
           this.i18n.currentLang() === 'ca' ? 'ca' : 'es',
         ),
         paymentMethodType: this.paymentMethod,
@@ -843,10 +827,10 @@ export class CheckoutPage implements OnInit {
       await this.rollbackPayment(tx);
 
       const txInfo = tx?.transactionId ? ` (Ref. Transacción: ${tx.transactionId})` : '';
-      const isCa = this.i18n.currentLang() === 'ca';
-      const msg = isCa
-        ? `S'ha produït un error en enregistrar la comanda${txInfo}. Si s'ha realitzat cap càrrec, s'ha sol·licitat l'anul·lació automàtica. Si us plau, posa't en contacte amb nosaltres.`
-        : `Se ha producido un error al registrar el pedido${txInfo}. Si se realizó algún cargo, se ha solicitado la anulación automática. Por favor, contacta con nosotros.`;
+      const msg = this.i18n.phrase(
+        'Se ha producido un error al registrar el pedido{reference}. Si se realizó algún cargo, se ha solicitado la anulación automática. Por favor, contacta con nosotros.',
+        { reference: txInfo },
+      );
 
       this.paymentError.set(msg);
     } finally {

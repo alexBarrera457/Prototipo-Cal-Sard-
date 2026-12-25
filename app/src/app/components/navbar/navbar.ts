@@ -183,22 +183,15 @@ export class Navbar {
 
   onLanguageChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
-    const requestedLanguage = select.value as 'ca' | 'es' | 'en' | 'fr';
+    const requestedLanguage = select.value;
 
-    if (requestedLanguage === 'ca' || requestedLanguage === 'es') {
+    if (requestedLanguage === 'ca' || requestedLanguage === 'es' || requestedLanguage === 'fr') {
       this.i18n.setLanguage(requestedLanguage);
       this.languageNotice = '';
       return;
     }
 
-    const isCa = this.i18n.currentLang() === 'ca';
-    const languageNames: Record<string, string> = {
-      en: isCa ? 'anglès' : 'inglés',
-      fr: isCa ? 'francès' : 'francés',
-    };
-    this.languageNotice = isCa
-      ? `La versió en ${languageNames[requestedLanguage] ?? 'aquest idioma'} encara no està disponible. Mantenim el web en català.`
-      : `La versión en ${languageNames[requestedLanguage] ?? 'ese idioma'} todavía no está traducida. Mantenemos la web en español.`;
+    this.languageNotice = this.i18n.phrase('Este idioma todavía no está disponible.');
     select.value = this.i18n.currentLang();
   }
 

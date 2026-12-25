@@ -301,11 +301,7 @@ export class AccountPage implements OnInit {
 
   addFavoriteToCart(product: StoreProduct): void {
     this.cartService.addToCart(product.name, product.price, 1, product.number, product.image);
-    this.showToast(
-      this.i18n.currentLang() === 'ca'
-        ? `${product.name} afegit a la cistella`
-        : `${product.name} añadido a la cesta`,
-    );
+    this.showToast(this.i18n.phrase('{name} añadido a la cesta', { name: product.name }));
   }
 
   async addAllFavoritesToCart(): Promise<void> {
@@ -335,11 +331,7 @@ export class AccountPage implements OnInit {
   async saveProfile(): Promise<void> {
     const trimmedName = this.editName.trim();
     if (!trimmedName) {
-      this.profileError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'El nom no pot estar buit.'
-          : 'El nombre no puede estar vacío.',
-      );
+      this.profileError.set(this.i18n.phrase('El nombre no puede estar vacío.'));
       return;
     }
 
@@ -354,11 +346,7 @@ export class AccountPage implements OnInit {
 
       if (result.success) {
         this.isEditingProfile.set(false);
-        this.showToast(
-          this.i18n.currentLang() === 'ca'
-            ? 'Perfil actualitzat correctament'
-            : 'Perfil actualizado correctamente',
-        );
+        this.showToast(this.i18n.phrase('Perfil actualizado correctamente'));
       } else {
         this.profileError.set(result.error ?? 'Error al actualizar el perfil.');
       }
@@ -382,29 +370,19 @@ export class AccountPage implements OnInit {
 
   async savePassword(): Promise<void> {
     if (!this.currentPasswordInput) {
-      this.passwordError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'Introdueix la teva contrasenya actual.'
-          : 'Introduce tu contraseña actual.',
-      );
+      this.passwordError.set(this.i18n.phrase('Introduce tu contraseña actual.'));
       return;
     }
 
     if (this.newPasswordInput.length < 8) {
       this.passwordError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'La nova contrasenya ha de tenir com a mínim 8 caràcters.'
-          : 'La nueva contraseña debe tener al menos 8 caracteres.',
+        this.i18n.phrase('La nueva contraseña debe tener al menos 8 caracteres.'),
       );
       return;
     }
 
     if (this.newPasswordInput !== this.confirmPasswordInput) {
-      this.passwordError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'Les noves contrasenyes no coincideixen.'
-          : 'Las nuevas contraseñas no coinciden.',
-      );
+      this.passwordError.set(this.i18n.phrase('Las nuevas contraseñas no coinciden.'));
       return;
     }
 
@@ -422,11 +400,7 @@ export class AccountPage implements OnInit {
         this.currentPasswordInput = '';
         this.newPasswordInput = '';
         this.confirmPasswordInput = '';
-        this.showToast(
-          this.i18n.currentLang() === 'ca'
-            ? 'Contrasenya canviada amb èxit'
-            : 'Contraseña cambiada con éxito',
-        );
+        this.showToast(this.i18n.phrase('Contraseña cambiada con éxito'));
       } else {
         this.passwordError.set(result.error ?? 'Error al cambiar la contraseña.');
       }
@@ -472,11 +446,7 @@ export class AccountPage implements OnInit {
     const alias = this.addrAlias.trim() || 'Dirección';
 
     if (!street || !postalCode || !city) {
-      this.addressError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'El carrer, codi postal i ciutat són obligatoris.'
-          : 'La calle, código postal y ciudad son obligatorios.',
-      );
+      this.addressError.set(this.i18n.phrase('La calle, código postal y ciudad son obligatorios.'));
       return;
     }
 
@@ -509,11 +479,7 @@ export class AccountPage implements OnInit {
       if (result.success) {
         this.isEditingAddress.set(false);
         this.editingAddressId.set(null);
-        this.showToast(
-          this.i18n.currentLang() === 'ca'
-            ? 'Adreça desada amb èxit'
-            : 'Dirección guardada con éxito',
-        );
+        this.showToast(this.i18n.phrase('Dirección guardada con éxito'));
       } else {
         this.addressError.set(result.error ?? 'Error al guardar la dirección.');
       }
@@ -525,22 +491,14 @@ export class AccountPage implements OnInit {
   async deleteAddress(id: string): Promise<void> {
     const result = await this.auth.deleteAddress(id);
     if (result.success) {
-      this.showToast(
-        this.i18n.currentLang() === 'ca'
-          ? 'Adreça eliminada correctament'
-          : 'Dirección eliminada correctamente',
-      );
+      this.showToast(this.i18n.phrase('Dirección eliminada correctamente'));
     }
   }
 
   async setDefaultAddress(id: string): Promise<void> {
     const result = await this.auth.setDefaultAddress(id);
     if (result.success) {
-      this.showToast(
-        this.i18n.currentLang() === 'ca'
-          ? 'Adreça predeterminada actualitzada'
-          : 'Dirección predeterminada actualizada',
-      );
+      this.showToast(this.i18n.phrase('Dirección predeterminada actualizada'));
     }
   }
 
@@ -566,11 +524,7 @@ export class AccountPage implements OnInit {
     const company = this.fiscalCompany.trim();
 
     if (!taxId || !company) {
-      this.fiscalError.set(
-        this.i18n.currentLang() === 'ca'
-          ? 'El NIF/CIF i la raó social són obligatoris.'
-          : 'El NIF/CIF y la razón social son obligatorios.',
-      );
+      this.fiscalError.set(this.i18n.phrase('El NIF/CIF y la razón social son obligatorios.'));
       return;
     }
 
@@ -588,11 +542,7 @@ export class AccountPage implements OnInit {
 
       if (result.success) {
         this.isEditingFiscal.set(false);
-        this.showToast(
-          this.i18n.currentLang() === 'ca'
-            ? 'Dades fiscals desades correctament'
-            : 'Datos fiscales guardados correctamente',
-        );
+        this.showToast(this.i18n.phrase('Datos fiscales guardados correctamente'));
       } else {
         this.fiscalError.set(result.error ?? 'Error al guardar los datos fiscales.');
       }
@@ -662,32 +612,18 @@ export class AccountPage implements OnInit {
 
   exportInvoicesCsv(): void {
     const invoices = this.filteredInvoices();
-    const isCa = this.i18n.currentLang() === 'ca';
-    const headers = isCa
-      ? [
-          'Núm. Factura',
-          'Comanda',
-          'Data Emissió',
-          'Client / Raó Social',
-          'NIF / CIF',
-          'Base Imposable (€)',
-          'IVA Total (€)',
-          'Total Factura (€)',
-          'Mètode de Pagament',
-          'Modalitat',
-        ]
-      : [
-          'Nº Factura',
-          'Pedido',
-          'Fecha Emisión',
-          'Cliente / Razón Social',
-          'NIF / CIF',
-          'Base Imponible (€)',
-          'IVA Total (€)',
-          'Total Factura (€)',
-          'Método de Pago',
-          'Modalidad',
-        ];
+    const headers = this.i18n.localize([
+      'Nº Factura',
+      'Pedido',
+      'Fecha Emisión',
+      'Cliente / Razón Social',
+      'NIF / CIF',
+      'Base Imponible (€)',
+      'IVA Total (€)',
+      'Total Factura (€)',
+      'Método de Pago',
+      'Modalidad',
+    ]);
 
     const rows = invoices.map((inv) =>
       [
@@ -702,12 +638,8 @@ export class AccountPage implements OnInit {
         `"${(inv.paymentMethod || '').replace(/"/g, '""')}"`,
         `"${
           inv.fulfillment === 'delivery'
-            ? isCa
-              ? 'Repartiment domicili'
-              : 'Entrega a domicilio'
-            : isCa
-              ? 'Recollida obrador'
-              : 'Recogida colmado'
+            ? this.i18n.phrase('Entrega a domicilio')
+            : this.i18n.phrase('Recogida colmado')
         }"`,
       ].join(';'),
     );
@@ -756,24 +688,13 @@ export class AccountPage implements OnInit {
     const today = new Date();
     const day = today.getDay();
     const storeDay = getStoreDay(today);
-    const isCa = this.i18n.currentLang() === 'ca';
-    const dayNamesEs = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    const dayNamesCa = [
-      'Diumenge',
-      'Dilluns',
-      'Dimarts',
-      'Dimecres',
-      'Dijous',
-      'Divendres',
-      'Dissabte',
-    ];
-    const dayName = isCa ? dayNamesCa[day] : dayNamesEs[day];
+    const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const dayName = this.i18n.phrase(dayNames[day]);
 
     if (!storeDay.open) {
-      const reason = isCa
-        ? (storeDay.holiday?.ca ?? 'descans setmanal')
-        : (storeDay.holiday?.es ?? 'descanso semanal');
-      return { open: false, hours: `${isCa ? 'Tancat' : 'Cerrado'} (${reason})`, dayName };
+      const reason =
+        storeDay.holiday?.[this.i18n.currentLang()] ?? this.i18n.phrase('descanso semanal');
+      return { open: false, hours: `${this.i18n.phrase('Cerrado')} (${reason})`, dayName };
     }
     return { open: true, hours: storeDay.hours, dayName };
   }
@@ -789,6 +710,7 @@ export class AccountPage implements OnInit {
     this.showToast(this.i18n.t('pickup.toast_copied'));
   }
 
+  /** El mensaje lo lee la tienda: en catalán o, para el resto de idiomas, en castellano. */
   getWhatsAppOnMyWayUrl(order: Order): string {
     const isCa = this.i18n.currentLang() === 'ca';
     const customerName = order.customer?.name || 'Cliente';
@@ -903,10 +825,9 @@ export class AccountPage implements OnInit {
     if (!targetEmail) {
       this.recoveryNotice = true;
       this.recoverySuccess = false;
-      this.errorMessage =
-        this.i18n.currentLang() === 'ca'
-          ? 'Introdueix primer el teu correu electrònic per sol·licitar el restabliment.'
-          : 'Introduce primero tu correo electrónico para solicitar el restablecimiento.';
+      this.errorMessage = this.i18n.phrase(
+        'Introduce primero tu correo electrónico para solicitar el restablecimiento.',
+      );
       return;
     }
 

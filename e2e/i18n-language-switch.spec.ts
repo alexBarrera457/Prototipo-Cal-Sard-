@@ -1,18 +1,20 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Selector de idioma y cobertura bilingüe (i18n)', () => {
+test.describe('Selector de idioma y cobertura de idiomas (i18n)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
   });
 
-  test('el selector solo ofrece opciones funcionales (Català y Español)', async ({ page }) => {
+  test('el selector solo ofrece opciones funcionales (Català, Español y Français)', async ({
+    page,
+  }) => {
     const langSelect = page.locator('.language-control select');
     await expect(langSelect).toBeVisible();
 
     const options = await langSelect.locator('option').allTextContents();
-    expect(options).toEqual(['Català', 'Español']);
+    expect(options).toEqual(['Català', 'Español', 'Français']);
   });
 
   test('cambia dinámicamente de idioma en cabecera, hero y catálogo, y persiste en recarga', async ({
@@ -51,6 +53,18 @@ test.describe('Selector de idioma y cobertura bilingüe (i18n)', () => {
     await page.locator('.language-control select').selectOption('es');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.locator('.cart-label')).toHaveText('CESTA');
+  });
+
+  test('muestra la web en francés y mantiene el idioma al navegar', async ({ page }) => {
+    await page.locator('.language-control select').selectOption('fr');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('.hero-button')).toContainText('VOIR LES PRODUITS');
+    await expect(page.locator('.cart-label')).toHaveText('PANIER');
+
+    await page.goto('/historia');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('main')).toContainText('Notre histoire');
+    await expect(page).toHaveTitle('Histoire de Cal Sardà | Cal Sardà');
   });
 
   test('traduce páginas de marca y detalle de producto en catalán', async ({ page }) => {

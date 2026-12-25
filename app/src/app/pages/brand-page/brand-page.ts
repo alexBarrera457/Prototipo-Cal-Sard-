@@ -6,8 +6,8 @@ import { HistoryBookComponent } from '../../components/history-book/history-book
 import { B2bQuoteGeneratorComponent } from '../../components/b2b-quote-generator/b2b-quote-generator';
 import { CartService } from '../../services/cart';
 import { I18nService } from '../../services/i18n';
-import { BRAND_CA } from '../../i18n/brand-ca';
-import { PHRASES_CA } from '../../i18n/phrases-ca';
+import { BRAND_PHRASES } from '../../i18n/brand';
+import { PHRASES, type PhraseBooks } from '../../i18n/phrases';
 import { NewsletterService } from '../../services/newsletter';
 import type { Product } from '@cal-sarda/domain';
 
@@ -41,7 +41,10 @@ export type PageDefinition = {
 };
 
 /** Textos propios de estas páginas más los comunes, como los nombres de los lotes. */
-const PAGE_PHRASES_CA = { ...PHRASES_CA, ...BRAND_CA };
+const PAGE_PHRASES: PhraseBooks = {
+  ca: { ...PHRASES.ca, ...BRAND_PHRASES.ca },
+  fr: { ...PHRASES.fr, ...BRAND_PHRASES.fr },
+};
 
 @Component({
   selector: 'app-brand-page',
@@ -76,14 +79,12 @@ export class BrandPage {
 
   get isHistoryPage(): boolean {
     const slug = this.pageSlug();
-    return (
-      slug === 'historia' || this.page.eyebrow === 'Historia' || this.page.eyebrow === 'Història'
-    );
+    return slug === 'historia' || !Object.hasOwn(this.pages, slug);
   }
 
   private readonly currentPage = computed<PageDefinition>(() => {
     const slug = this.pageSlug();
-    const page = this.i18n.localize(this.pages[slug] ?? this.pages['historia'], PAGE_PHRASES_CA);
+    const page = this.i18n.localize(this.pages[slug] ?? this.pages['historia'], PAGE_PHRASES);
     const overrides = this.i18n.currentLang() === 'ca' ? this.pagesCaOverrides[slug] : undefined;
     return { ...page, ...overrides };
   });
@@ -94,7 +95,7 @@ export class BrandPage {
 
   /** Traduce un texto fijo de la plantilla. */
   tr(text: string, params?: Record<string, string | number>): string {
-    return this.i18n.phrase(text, params, PAGE_PHRASES_CA);
+    return this.i18n.phrase(text, params, PAGE_PHRASES);
   }
 
   private readonly pages: Record<string, PageDefinition> = {

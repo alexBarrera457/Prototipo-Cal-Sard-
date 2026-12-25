@@ -1,7 +1,7 @@
 /**
  * Fuente única del teléfono, el horario y los días de cierre del comercio.
  */
-export type StoreLang = 'es' | 'ca';
+export type StoreLang = 'es' | 'ca' | 'fr';
 
 export const STORE_PHONE = '93 232 55 08';
 
@@ -15,30 +15,31 @@ const AFTERNOON = `${AFTERNOON_HOURS.opens} - ${AFTERNOON_HOURS.closes}`;
 export const OPENING_HOURS_TEXT: Record<StoreLang, string> = {
   es: `Lunes a viernes: ${MORNING} y ${AFTERNOON}. Sábados: ${MORNING}.`,
   ca: `Dilluns a divendres: ${MORNING} i ${AFTERNOON}. Dissabtes: ${MORNING}.`,
+  fr: `Du lundi au vendredi : ${MORNING} et ${AFTERNOON}. Samedi : ${MORNING}.`,
 };
 
 /** Festivos de fecha fija (MM-DD): oficiales de Cataluña y la Mercè, local de Barcelona. */
 const FIXED_HOLIDAYS: Record<string, Record<StoreLang, string>> = {
-  '01-01': { es: 'Año Nuevo', ca: 'Cap d’Any' },
-  '01-06': { es: 'Reyes', ca: 'Reis' },
-  '05-01': { es: 'Fiesta del Trabajo', ca: 'Festa del Treball' },
-  '06-24': { es: 'San Juan', ca: 'Sant Joan' },
-  '08-15': { es: 'la Asunción', ca: 'l’Assumpció' },
-  '09-11': { es: 'la Diada', ca: 'la Diada' },
-  '09-24': { es: 'la Mercè', ca: 'la Mercè' },
-  '10-12': { es: 'la Fiesta Nacional', ca: 'la Festa Nacional' },
-  '11-01': { es: 'Todos los Santos', ca: 'Tots Sants' },
-  '12-06': { es: 'la Constitución', ca: 'la Constitució' },
-  '12-08': { es: 'la Inmaculada', ca: 'la Immaculada' },
-  '12-25': { es: 'Navidad', ca: 'Nadal' },
-  '12-26': { es: 'San Esteban', ca: 'Sant Esteve' },
+  '01-01': { es: 'Año Nuevo', ca: 'Cap d’Any', fr: 'le jour de l’An' },
+  '01-06': { es: 'Reyes', ca: 'Reis', fr: 'l’Épiphanie' },
+  '05-01': { es: 'Fiesta del Trabajo', ca: 'Festa del Treball', fr: 'la fête du Travail' },
+  '06-24': { es: 'San Juan', ca: 'Sant Joan', fr: 'la Saint-Jean' },
+  '08-15': { es: 'la Asunción', ca: 'l’Assumpció', fr: 'l’Assomption' },
+  '09-11': { es: 'la Diada', ca: 'la Diada', fr: 'la fête nationale de Catalogne' },
+  '09-24': { es: 'la Mercè', ca: 'la Mercè', fr: 'la Mercè' },
+  '10-12': { es: 'la Fiesta Nacional', ca: 'la Festa Nacional', fr: 'la fête nationale espagnole' },
+  '11-01': { es: 'Todos los Santos', ca: 'Tots Sants', fr: 'la Toussaint' },
+  '12-06': { es: 'la Constitución', ca: 'la Constitució', fr: 'le jour de la Constitution' },
+  '12-08': { es: 'la Inmaculada', ca: 'la Immaculada', fr: 'l’Immaculée Conception' },
+  '12-25': { es: 'Navidad', ca: 'Nadal', fr: 'Noël' },
+  '12-26': { es: 'San Esteban', ca: 'Sant Esteve', fr: 'la Saint-Étienne' },
 };
 
 /** Festivos que dependen de la Pascua, en días respecto al Domingo de Pascua. */
 const EASTER_HOLIDAYS: Record<number, Record<StoreLang, string>> = {
-  [-2]: { es: 'Viernes Santo', ca: 'Divendres Sant' },
-  1: { es: 'Lunes de Pascua', ca: 'Dilluns de Pasqua' },
-  50: { es: 'Segunda Pascua', ca: 'Segona Pasqua' },
+  [-2]: { es: 'Viernes Santo', ca: 'Divendres Sant', fr: 'le Vendredi saint' },
+  1: { es: 'Lunes de Pascua', ca: 'Dilluns de Pasqua', fr: 'le lundi de Pâques' },
+  50: { es: 'Segunda Pascua', ca: 'Segona Pasqua', fr: 'le lundi de Pentecôte' },
 };
 
 export interface StoreDay {
@@ -73,13 +74,17 @@ export function getClosedReason(date: Date, lang: StoreLang): string | null {
     return null;
   }
   if (day.holiday) {
-    return lang === 'ca'
-      ? `Tancat per festiu (${day.holiday.ca}). Tria un altre dia.`
-      : `Cerrado por festivo (${day.holiday.es}). Elige otro día.`;
+    return {
+      es: `Cerrado por festivo (${day.holiday.es}). Elige otro día.`,
+      ca: `Tancat per festiu (${day.holiday.ca}). Tria un altre dia.`,
+      fr: `Fermé pour ${day.holiday.fr}. Choisissez un autre jour.`,
+    }[lang];
   }
-  return lang === 'ca'
-    ? 'L’obrador de Cal Sardà roman tancat els diumenges per descans setmanal.'
-    : 'El obrador de Cal Sardà permanece cerrado los domingos por descanso semanal.';
+  return {
+    es: 'El obrador de Cal Sardà permanece cerrado los domingos por descanso semanal.',
+    ca: 'L’obrador de Cal Sardà roman tancat els diumenges per descans setmanal.',
+    fr: 'Cal Sardà est fermé le dimanche, jour de repos hebdomadaire.',
+  }[lang];
 }
 
 function findHoliday(date: Date): Record<StoreLang, string> | undefined {

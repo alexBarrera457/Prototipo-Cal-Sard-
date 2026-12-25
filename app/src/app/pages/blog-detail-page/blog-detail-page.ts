@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { BlogPost } from '@cal-sarda/domain';
 import { BlogService } from '../../services/blog';
 import { I18nService } from '../../services/i18n';
-import { BLOG_CA } from '../../i18n/blog-ca';
+import { BLOG_PHRASES } from '../../i18n/blog';
 import { SeoService } from '../../services/seo';
 
 @Component({
@@ -15,7 +15,7 @@ import { SeoService } from '../../services/seo';
 })
 export class BlogDetailPage {
   private readonly original = signal<BlogPost | null>(null);
-  readonly article = computed(() => this.i18n.localize(this.original(), BLOG_CA));
+  readonly article = computed(() => this.i18n.localize(this.original(), BLOG_PHRASES));
   readonly notFound = signal(false);
   public readonly i18n = inject(I18nService);
 
@@ -56,7 +56,7 @@ export class BlogDetailPage {
 
   /** Traduce un texto fijo de la plantilla. */
   tr(text: string): string {
-    return this.i18n.phrase(text, {}, BLOG_CA);
+    return this.i18n.phrase(text, {}, BLOG_PHRASES);
   }
 
   backToBlog(): void {
@@ -66,8 +66,7 @@ export class BlogDetailPage {
   formatDate(dateString: string): string {
     try {
       const date = new Date(dateString);
-      const locale = this.i18n.currentLang() === 'ca' ? 'ca-ES' : 'es-ES';
-      return new Intl.DateTimeFormat(locale, {
+      return new Intl.DateTimeFormat(this.i18n.locale(), {
         day: 'numeric',
         month: 'long',
         year: 'numeric',

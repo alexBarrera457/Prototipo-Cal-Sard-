@@ -1,9 +1,20 @@
 import { isPlatformBrowser } from '@angular/common';
 import { OPENING_HOURS_TEXT } from './opening-hours';
-import { PHRASES_CA, type PhraseBook } from '../i18n/phrases-ca';
+import { PHRASES, type PhraseBooks } from '../i18n/phrases';
+import { UI_FR } from '../i18n/ui-fr';
 import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
-export type SupportedLanguage = 'ca' | 'es';
+export type SupportedLanguage = 'ca' | 'es' | 'fr';
+
+const LOCALES: Readonly<Record<SupportedLanguage, string>> = {
+  ca: 'ca-ES',
+  es: 'es-ES',
+  fr: 'fr-FR',
+};
+
+function isSupportedLanguage(value: string | null | undefined): value is SupportedLanguage {
+  return !!value && Object.hasOwn(LOCALES, value);
+}
 
 export const TRANSLATIONS = {
   es: {
@@ -1658,10 +1669,11 @@ export class I18nService {
     if (isPlatformBrowser(this.platformId)) {
       try {
         const saved = localStorage.getItem(this.storageKey);
-        if (saved === 'ca' || saved === 'es') {
+        const preferred = navigator?.language?.toLowerCase().slice(0, 2);
+        if (isSupportedLanguage(saved)) {
           this.currentLang.set(saved);
-        } else if (navigator?.language?.toLowerCase().startsWith('ca')) {
-          this.currentLang.set('ca');
+        } else if (isSupportedLanguage(preferred)) {
+          this.currentLang.set(preferred);
         }
       } catch {
         // En caso de almacenamiento restringido
@@ -1682,9 +1694,15 @@ export class I18nService {
     }
   }
 
+  /** Código regional del idioma activo, para dar formato a las fechas. */
+  locale(): string {
+    return LOCALES[this.currentLang()];
+  }
+
   t(key: TranslationKey): string {
     const lang = this.currentLang();
-    const dict = TRANSLATIONS[lang] as Record<string, string>;
+    // Lo que no está en francés (el panel de administración) se muestra en castellano.
+    const dict = (lang === 'fr' ? UI_FR : TRANSLATIONS[lang]) as Record<string, string>;
     const fallback = TRANSLATIONS.es as Record<string, string>;
     return dict[key] ?? fallback[key] ?? key;
   }
@@ -1696,10 +1714,11 @@ export class I18nService {
   phrase(
     text: string,
     params: Readonly<Record<string, string | number>> = {},
-    book: PhraseBook = PHRASES_CA,
+    books: PhraseBooks = PHRASES,
   ): string {
-    const isTranslated = this.currentLang() === 'ca' && Object.hasOwn(book, text);
-    const phrase = isTranslated ? book[text] : text;
+    const lang = this.currentLang();
+    const isTranslated = lang !== 'es' && Object.hasOwn(books[lang], text);
+    const phrase = isTranslated ? books[lang][text] : text;
     return Object.entries(params).reduce(
       (result, [name, value]) => result.replaceAll(`{${name}}`, () => String(value)),
       phrase,
@@ -1707,19 +1726,19 @@ export class I18nService {
   }
 
   /** Copia de un contenido (textos, listas u objetos) con todos sus textos en el idioma activo. */
-  localize<T>(content: T, book: PhraseBook = PHRASES_CA): T {
-    if (this.currentLang() !== 'ca') {
+  localize<T>(content: T, books: PhraseBooks = PHRASES): T {
+    if (this.currentLang() === 'es') {
       return content;
     }
     if (typeof content === 'string') {
-      return this.phrase(content, {}, book) as T;
+      return this.phrase(content, {}, books) as T;
     }
     if (Array.isArray(content)) {
-      return content.map((item) => this.localize(item, book)) as T;
+      return content.map((item) => this.localize(item, books)) as T;
     }
     if (content !== null && typeof content === 'object') {
       return Object.fromEntries(
-        Object.entries(content).map(([key, value]) => [key, this.localize(value, book)]),
+        Object.entries(content).map(([key, value]) => [key, this.localize(value, books)]),
       ) as T;
     }
     return content;

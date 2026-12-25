@@ -20,26 +20,22 @@
         <div class="success-message" role="status" aria-live="polite">
           <span class="success-mark" aria-hidden="true">✓</span>
           <h2>
-            {{
-              i18n.currentLang() === 'ca'
-                ? 'Compte creat correctament!'
-                : '¡Cuenta creada correctamente!'
-            }}
+            {{ i18n.phrase('¡Cuenta creada correctamente!') }}
           </h2>
           <p>
             @if (requiresConfirmation) {
               {{ i18n.t('account.email_sent_desc') }}
             } @else {
               {{
-                i18n.currentLang() === 'ca'
-                  ? 'La teva sessió s’ha iniciat automàticament. Ja pots gaudir de tots els avantatges a Cal Sardà.'
-                  : 'Tu sesión se ha iniciado automáticamente. Ya puedes disfrutar de todas las ventajas en Cal Sardà.'
+                i18n.phrase(
+                  'Tu sesión se ha iniciado automáticamente. Ya puedes disfrutar de todas las ventajas en Cal Sardà.'
+                )
               }}
             }
           </p>
           <div class="success-actions">
             <a class="submit-button" [routerLink]="['/cuenta']">
-              {{ i18n.currentLang() === 'ca' ? 'EL MEU COMPTE' : 'MI CUENTA' }}
+              {{ i18n.phrase('MI CUENTA') }}
               <span aria-hidden="true">→</span>
             </a>
           </div>
@@ -49,11 +45,7 @@
           <span>{{ i18n.t('account.start_here') }}</span>
           <h2>{{ i18n.t('account.register_title') }}</h2>
           <p>
-            {{
-              i18n.currentLang() === 'ca'
-                ? 'Els camps marcats amb * són obligatoris.'
-                : 'Los campos marcados con * son obligatorios.'
-            }}
+            {{ i18n.phrase('Los campos marcados con * son obligatorios.') }}
           </p>
         </div>
 
@@ -79,7 +71,7 @@
             />
             @if (nameField.invalid && (nameField.touched || registrationForm.submitted)) {
               <span class="field-error" role="alert">
-                {{ i18n.currentLang() === 'ca' ? 'Escriu el teu nom.' : 'Escribe tu nombre.' }}
+                {{ i18n.phrase('Escribe tu nombre.') }}
               </span>
             }
           </div>
@@ -101,11 +93,7 @@
             />
             @if (emailField.invalid && (emailField.touched || registrationForm.submitted)) {
               <span class="field-error" role="alert">
-                {{
-                  i18n.currentLang() === 'ca'
-                    ? 'Introdueix un correu electrònic vàlid.'
-                    : 'Introduce un correo electrónico válido.'
-                }}
+                {{ i18n.phrase('Introduce un correo electrónico válido.') }}
               </span>
             }
           </div>
@@ -221,11 +209,7 @@
             </div>
             @if (passwordField.invalid && (passwordField.touched || registrationForm.submitted)) {
               <span class="field-error" role="alert">
-                {{
-                  i18n.currentLang() === 'ca'
-                    ? 'La contrasenya ha de tenir com a mínim 8 caràcters.'
-                    : 'La contraseña debe tener al menos 8 caracteres.'
-                }}
+                {{ i18n.phrase('La contraseña debe tener al menos 8 caracteres.') }}
               </span>
             }
           </div>
@@ -245,11 +229,7 @@
             />
             @if (confirmPasswordField.touched && passwordsMismatch) {
               <span class="field-error" role="alert">
-                {{
-                  i18n.currentLang() === 'ca'
-                    ? 'Les contrasenyes no coincideixen.'
-                    : 'Las contraseñas no coinciden.'
-                }}
+                {{ i18n.phrase('Las contraseñas no coinciden.') }}
               </span>
             }
           </div>
@@ -273,11 +253,7 @@
           </div>
           @if (privacyField.invalid && (privacyField.touched || registrationForm.submitted)) {
             <span class="field-error privacy-error" role="alert">
-              {{
-                i18n.currentLang() === 'ca'
-                  ? 'Has d’acceptar la política de privacitat.'
-                  : 'Debes aceptar la política de privacidad.'
-              }}
+              {{ i18n.phrase('Debes aceptar la política de privacidad.') }}
             </span>
           }
 

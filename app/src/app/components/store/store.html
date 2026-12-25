@@ -2,29 +2,27 @@
   <div class="store-header">
     <div>
       <span class="store-label">
-        {{ i18n.currentLang() === 'ca' ? 'CAL SARDÀ · BOTIGA' : 'CAL SARDÀ · TIENDA' }}
+        {{ i18n.phrase('CAL SARDÀ · TIENDA') }}
       </span>
 
       <h2>
-        {{ i18n.currentLang() === 'ca' ? 'La nostra' : 'Nuestra' }}<br />
-        {{ i18n.currentLang() === 'ca' ? 'selecció.' : 'selección.' }}
+        {{ i18n.phrase('Nuestra') }}<br />
+        {{ i18n.phrase('selección.') }}
       </h2>
     </div>
 
     <p>
       {{
-        i18n.currentLang() === 'ca'
-          ? 'Descobreix una selecció de productes tradicionals i gurmet triats per Cal Sardà.'
-          : 'Descubre una selección de productos tradicionales y gourmet escogidos por Cal Sardà.'
+        i18n.phrase(
+          'Descubre una selección de productos tradicionales y gourmet escogidos por Cal Sardà.'
+        )
       }}
     </p>
   </div>
 
   <p class="store-prototype-note">
     {{
-      i18n.currentLang() === 'ca'
-        ? 'Colmado familiar des de 1930 · Carrer Marina 237, Sagrada Família (Barcelona).'
-        : 'Colmado familiar desde 1930 · Carrer Marina 237, Sagrada Família (Barcelona).'
+      i18n.phrase('Colmado familiar desde 1930 · Carrer Marina 237, Sagrada Família (Barcelona).')
     }}
   </p>
 
@@ -56,7 +54,7 @@
       [attr.aria-label]="i18n.phrase('Filtrar por alérgenos y dietas')"
     >
       <span class="dietary-label">
-        {{ i18n.currentLang() === 'ca' ? 'Al·lèrgens & Dietes:' : 'Alérgenos & Dietas:' }}
+        {{ i18n.phrase('Alérgenos & Dietas:') }}
       </span>
       <button
         type="button"
@@ -66,7 +64,7 @@
         (click)="toggleGlutenFree()"
       >
         <span>🌾</span>
-        <span>{{ i18n.currentLang() === 'ca' ? 'Sense Gluten' : 'Sin Gluten' }}</span>
+        <span>{{ i18n.phrase('Sin Gluten') }}</span>
       </button>
 
       <button
@@ -77,7 +75,7 @@
         (click)="toggleLactoseFree()"
       >
         <span>🥛</span>
-        <span>{{ i18n.currentLang() === 'ca' ? 'Sense Lactosa' : 'Sin Lactosa' }}</span>
+        <span>{{ i18n.phrase('Sin Lactosa') }}</span>
       </button>
     </div>
 
@@ -108,18 +106,12 @@
 
   @if (catalogLoading()) {
     <p class="store-loading" role="status" aria-live="polite">
-      {{
-        i18n.currentLang() === 'ca'
-          ? 'Carregant el catàleg complet…'
-          : 'Cargando el catálogo completo…'
-      }}
+      {{ i18n.phrase('Cargando el catálogo completo…') }}
     </p>
   } @else if (catalogError()) {
     <p class="store-empty-search" role="alert">
       {{
-        i18n.currentLang() === 'ca'
-          ? 'No s’ha pogut carregar el catàleg. Actualitza la pàgina per tornar-ho a intentar.'
-          : 'No se pudo cargar el catálogo. Actualiza la página para intentarlo de nuevo.'
+        i18n.phrase('No se pudo cargar el catálogo. Actualiza la página para intentarlo de nuevo.')
       }}
     </p>
   } @else if (filteredProducts().length) {
@@ -178,37 +170,25 @@
                 @if (product.featured) {
                   <span
                     class="badge-featured"
-                    [title]="
-                      i18n.currentLang() === 'ca'
-                        ? 'Producte destacat pel Colmado Cal Sardà'
-                        : 'Producto destacado por el Colmado Cal Sardà'
-                    "
+                    [title]="i18n.phrase('Producto destacado por el Colmado Cal Sardà')"
                   >
-                    ⭐ {{ i18n.currentLang() === 'ca' ? 'Destacat' : 'Destacado' }}
+                    ⭐ {{ i18n.phrase('Destacado') }}
                   </span>
                 }
                 @if (isGlutenFree(product)) {
                   <span
                     class="badge-gluten-free"
-                    [title]="
-                      i18n.currentLang() === 'ca'
-                        ? 'Apte per a celíacs · Sense Gluten'
-                        : 'Apto para celíacos · Sin Gluten'
-                    "
+                    [title]="i18n.phrase('Apto para celíacos · Sin Gluten')"
                   >
-                    🌾 {{ i18n.currentLang() === 'ca' ? 'Sense Gluten' : 'Sin Gluten' }}
+                    🌾 {{ i18n.phrase('Sin Gluten') }}
                   </span>
                 }
                 @if (isLactoseFree(product)) {
                   <span
                     class="badge-lactose-free"
-                    [title]="
-                      i18n.currentLang() === 'ca'
-                        ? 'Apte intolerància · Sense Lactosa'
-                        : 'Apto intolerantes · Sin Lactosa'
-                    "
+                    [title]="i18n.phrase('Apto intolerantes · Sin Lactosa')"
                   >
-                    🥛 {{ i18n.currentLang() === 'ca' ? 'Sense Lactosa' : 'Sin Lactosa' }}
+                    🥛 {{ i18n.phrase('Sin Lactosa') }}
                   </span>
                 }
                 @if (getUserAllergenConflicts(product); as conflicts) {
@@ -216,13 +196,12 @@
                     <span
                       class="badge-allergen-conflict"
                       [title]="
-                        i18n.currentLang() === 'ca'
-                          ? 'Atenció: conté al·lèrgens registrats a les teves preferències (' +
-                            i18n.localize(conflicts).join(', ') +
-                            ')'
-                          : 'Atención: contiene alérgenos registrados en tus preferencias (' +
-                            i18n.localize(conflicts).join(', ') +
-                            ')'
+                        i18n.phrase(
+                          'Atención: contiene alérgenos registrados en tus preferencias ({allergens})',
+                          {
+                            allergens: i18n.localize(conflicts).join(', '),
+                          }
+                        )
                       "
                     >
                       ⚠️ {{ i18n.localize(conflicts).join(', ') }}
@@ -285,12 +264,7 @@
     </div>
 
     @if (pageCount() > 1) {
-      <nav
-        class="store-pagination"
-        [attr.aria-label]="
-          i18n.currentLang() === 'ca' ? 'Pàgines de productes' : 'Páginas de productos'
-        "
-      >
+      <nav class="store-pagination" [attr.aria-label]="i18n.phrase('Páginas de productos')">
         <button
           type="button"
           (click)="goToPage(currentPage() - 1)"
@@ -326,9 +300,9 @@
       } @else {
         <p>
           {{
-            i18n.currentLang() === 'ca'
-              ? 'No hem trobat cap producte disponible per a la combinació de filtres seleccionada.'
-              : 'No hemos encontrado ningún producto disponible para la combinación de filtros seleccionada.'
+            i18n.phrase(
+              'No hemos encontrado ningún producto disponible para la combinación de filtros seleccionada.'
+            )
           }}
         </p>
       }
@@ -336,11 +310,7 @@
         glutenFreeFilter() || lactoseFreeFilter() || selectedCategory() !== 'TODOS' || searchTerm()
       ) {
         <button type="button" class="btn-reset-filters" (click)="resetFilters()">
-          {{
-            i18n.currentLang() === 'ca'
-              ? '↺ Netejar tots els filtres'
-              : '↺ Limpiar todos los filtros'
-          }}
+          {{ i18n.phrase('↺ Limpiar todos los filtros') }}
         </button>
       }
     </div>

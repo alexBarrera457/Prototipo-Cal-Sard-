@@ -8,22 +8,16 @@
         >
         <span class="preview-kicker">{{ i18n.t('checkout.success_kicker') }}</span>
         <h1 id="confirmation-title">
-          @if (i18n.currentLang() === 'ca') {
-            Encàrrec confirmat<br />amb èxit!
-          } @else {
-            ¡Encargo confirmado<br />con éxito!
-          }
+          {{ i18n.phrase('¡Encargo confirmado') }}<br />{{ i18n.phrase('con éxito!') }}
         </h1>
         <p class="confirmation-lead">
-          @if (i18n.currentLang() === 'ca') {
-            Moltes gràcies, <strong>{{ order.customer.name }}</strong
-            >. Hem rebut la teva sol·licitud amb total èxit. El nostre equip a la botiga ja es troba
-            preparant els teus productes artesans.
-          } @else {
-            Muchas gracias, <strong>{{ order.customer.name }}</strong
-            >. Hemos recibido tu solicitud con total éxito. Nuestro equipo en tienda ya se encuentra
-            preparando tus productos artesanos.
-          }
+          {{ i18n.phrase('Muchas gracias,') }} <strong>{{ order.customer.name }}</strong
+          >.
+          {{
+            i18n.phrase(
+              'Hemos recibido tu solicitud con total éxito. Nuestro equipo en tienda ya se encuentra preparando tus productos artesanos.'
+            )
+          }}
         </p>
       </header>
 
@@ -70,12 +64,8 @@
           <h2>
             {{
               order.fulfillment === 'pickup'
-                ? i18n.currentLang() === 'ca'
-                  ? 'Recollida a la botiga física'
-                  : 'Recogida en tienda física'
-                : i18n.currentLang() === 'ca'
-                  ? 'Enviament a domicili'
-                  : 'Envío a domicilio'
+                ? i18n.phrase('Recogida en tienda física')
+                : i18n.phrase('Envío a domicilio')
             }}
           </h2>
           <div class="card-content">
@@ -168,16 +158,14 @@
                   {{ i18n.phrase('El importe de') }} <strong>{{ order.total.toFixed(2) }} €</strong>
                   {{ i18n.phrase('ha sido procesado correctamente mediante pasarela segura.') }}
                 } @else {
-                  @if (i18n.currentLang() === 'ca') {
-                    <strong>Sense cobraments anticipats al web:</strong> L'import de
-                    <strong>{{ order.total.toFixed(2) }} €</strong> s'abona segons la modalitat
-                    indicada (a la botiga física en recollir o Bizum/contra reemborsament a
-                    domicili).
-                  } @else {
-                    <strong>Sin cobros anticipados en la web:</strong> El importe de
-                    <strong>{{ order.total.toFixed(2) }} €</strong> se abona según la modalidad
-                    indicada (en tienda física al recoger o Bizum/contra reembolso en domicilio).
-                  }
+                  <strong>{{ i18n.phrase('Sin cobros anticipados en la web:') }}</strong>
+                  {{ i18n.phrase('El importe de') }}
+                  <strong>{{ order.total.toFixed(2) }} €</strong>
+                  {{
+                    i18n.phrase(
+                      'se abona según la modalidad indicada (en tienda física al recoger o Bizum/contra reembolso en domicilio).'
+                    )
+                  }}
                 }
               </p>
             </div>
@@ -235,9 +223,7 @@
             <div class="fin-row discount-fin-row">
               <span class="text-discount">
                 🏷️
-                {{
-                  i18n.currentLang() === 'ca' ? 'Descompte promocional' : 'Descuento promocional'
-                }}
+                {{ i18n.phrase('Descuento promocional') }}
                 {{ order.couponCode ? '(' + order.couponCode + ')' : '' }}
               </span>
               <strong class="text-discount">-{{ order.discount.toFixed(2) }} €</strong>
@@ -247,9 +233,7 @@
             <span>{{ i18n.t('checkout.shipping_fees') }} ({{ order.shippingZoneLabel }})</span>
             <span>{{
               order.shippingCost === 0
-                ? i18n.currentLang() === 'ca'
-                  ? '0,00 € (Gratuït)'
-                  : '0,00 € (Gratis)'
+                ? i18n.phrase('0,00 € (Gratis)')
                 : order.shippingCost?.toFixed(2) + ' €'
             }}</span>
           </div>
@@ -306,24 +290,20 @@
               <span class="alert-icon">⚠️</span>
               <div>
                 <strong
-                  >{{
-                    i18n.currentLang() === 'ca'
-                      ? 'Avís de salut (Al·lèrgens registrats al teu compte)'
-                      : 'Aviso de salud (Alérgenos registrados en tu cuenta)'
-                  }}:</strong
+                  >{{ i18n.phrase('Aviso de salud (Alérgenos registrados en tu cuenta)') }}:</strong
                 >
                 <p>
                   {{
-                    i18n.currentLang() === 'ca'
-                      ? 'La teva comanda conté productes amb els següents al·lèrgens que tens marcats a les teves preferències: '
-                      : 'Tu pedido contiene productos con los siguientes alérgenos que tienes marcados en tus preferencias: '
+                    i18n.phrase(
+                      'Tu pedido contiene productos con los siguientes alérgenos que tienes marcados en tus preferencias: '
+                    )
                   }}
                   <strong>{{ detectedAllergenWarnings().join(', ') }}</strong
                   >.
                   {{
-                    i18n.currentLang() === 'ca'
-                      ? 'El nostre equip d’obrador prendrà les màximes precaucions en la preparació.'
-                      : 'Nuestro equipo de obrador tomará las máximas precauciones en la preparación.'
+                    i18n.phrase(
+                      'Nuestro equipo de obrador tomará las máximas precauciones en la preparación.'
+                    )
                   }}
                 </p>
               </div>
@@ -710,25 +690,15 @@
               </fieldset>
 
               <label class="field-wide order-notes-field">
-                {{
-                  i18n.currentLang() === 'ca'
-                    ? 'Instruccions per a l’obrador i preparació'
-                    : 'Instrucciones para el obrador y preparación'
-                }}
+                {{ i18n.phrase('Instrucciones para el obrador y preparación') }}
                 <textarea
                   name="orderNotes"
                   [(ngModel)]="orderNotes"
                   rows="2"
-                  [placeholder]="
-                    i18n.currentLang() === 'ca'
-                      ? 'Ex: Tall molt fi, envasat al buit en racions...'
-                      : 'Ej: Corte muy fino, envasar al vacío en raciones...'
-                  "
+                  [placeholder]="i18n.phrase('Ej: Corte muy fino, envasar al vacío en raciones...')"
                 ></textarea>
                 <small class="field-hint">{{
-                  i18n.currentLang() === 'ca'
-                    ? 'Les teves preferències de tall i envasat es carreguen automàticament.'
-                    : 'Tus preferencias de corte y envasado se cargan automáticamente.'
+                  i18n.phrase('Tus preferencias de corte y envasado se cargan automáticamente.')
                 }}</small>
               </label>
 
@@ -789,11 +759,7 @@
                 <div class="preview-notes">
                   <span class="preview-notes-label">
                     📋
-                    {{
-                      i18n.currentLang() === 'ca'
-                        ? 'Instruccions obrador:'
-                        : 'Instrucciones obrador:'
-                    }}
+                    {{ i18n.phrase('Instrucciones obrador:') }}
                   </span>
                   <p>{{ orderNotes }}</p>
                 </div>
@@ -805,12 +771,7 @@
                   {{ paymentMethod === 'card' ? '💳' : paymentMethod === 'bizum' ? '📱' : '🏪' }}
                 </span>
                 <div class="preview-payment-info">
-                  <strong>{{
-                    paymentsService.getMethodLabel(
-                      paymentMethod,
-                      i18n.currentLang() === 'ca' ? 'ca' : 'es'
-                    )
-                  }}</strong>
+                  <strong>{{ i18n.phrase(paymentsService.getMethodLabel(paymentMethod)) }}</strong>
                   @if (paymentMethod === 'card') {
                     <small>•••• •••• •••• {{ card.number.slice(-4) || '4242' }}</small>
                   } @else if (paymentMethod === 'bizum') {
@@ -949,11 +910,7 @@
                   type="text"
                   name="couponCode"
                   [(ngModel)]="couponCodeInput"
-                  [placeholder]="
-                    i18n.currentLang() === 'ca'
-                      ? 'Codi de cupó promocional'
-                      : 'Código de cupón o promo'
-                  "
+                  [placeholder]="i18n.phrase('Código de cupón o promo')"
                   class="coupon-input"
                   (keyup.enter)="applyCoupon()"
                   id="checkout-coupon-input"
@@ -965,7 +922,7 @@
                   (click)="applyCoupon()"
                   id="btn-apply-coupon"
                 >
-                  {{ i18n.currentLang() === 'ca' ? 'Aplicar' : 'Aplicar' }}
+                  {{ i18n.phrase('Aplicar') }}
                 </button>
               </div>
             } @else {
@@ -1019,11 +976,7 @@
                   type="text"
                   name="giftCardCode"
                   [(ngModel)]="giftCardCodeInput"
-                  [placeholder]="
-                    i18n.currentLang() === 'ca'
-                      ? 'Codi de targeta regal (REGAL-CS-XXXX)'
-                      : 'Código de tarjeta regalo (REGAL-CS-XXXX)'
-                  "
+                  [placeholder]="i18n.phrase('Código de tarjeta regalo (REGAL-CS-XXXX)')"
                   class="coupon-input"
                   (keyup.enter)="applyGiftCard()"
                   id="checkout-gift-card-input"
@@ -1035,7 +988,7 @@
                   (click)="applyGiftCard()"
                   id="btn-apply-gift-card"
                 >
-                  {{ i18n.currentLang() === 'ca' ? 'Canviar' : 'Canjear' }}
+                  {{ i18n.phrase('Canjear') }}
                 </button>
               </div>
             } @else {
@@ -1078,7 +1031,7 @@
           @if (appliedCoupon() && couponDiscount() > 0) {
             <div class="summary-total discount-total" id="checkout-discount-row">
               <span>
-                {{ i18n.currentLang() === 'ca' ? 'Descompte aplicat' : 'Descuento aplicado' }}
+                {{ i18n.phrase('Descuento aplicado') }}
                 ({{ appliedCoupon()?.code }})
               </span>
               <strong class="discount-amount">-{{ couponDiscount().toFixed(2) }} €</strong>
@@ -1088,9 +1041,7 @@
           @if (appliedGiftCard() && giftCardDiscount() > 0) {
             <div class="summary-total discount-total" id="checkout-gift-card-row">
               <span>
-                {{
-                  i18n.currentLang() === 'ca' ? 'Targeta regal aplicada' : 'Tarjeta regalo aplicada'
-                }}
+                {{ i18n.phrase('Tarjeta regalo aplicada') }}
                 ({{ appliedGiftCard()?.code }})
               </span>
               <strong class="discount-amount">-{{ giftCardDiscount().toFixed(2) }} €</strong>

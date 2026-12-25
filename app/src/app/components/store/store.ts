@@ -224,15 +224,20 @@ export class Store implements AfterViewInit, OnDestroy {
       this.cartService.products().find((item) => item.name === product.name)?.quantity ?? 1;
     this.addedProductNumber = product.number;
     const conflicts = this.getUserAllergenConflicts(product);
-    const isCa = this.i18n.currentLang() === 'ca';
     if (conflicts.length > 0) {
-      this.addedProductMessage = isCa
-        ? `⚠️ Atenció: ${product.name} conté ${conflicts.join(', ')} (al·lèrgen marcat). Afegit a la cistella (${quantity}).`
-        : `⚠️ Atención: ${product.name} contiene ${conflicts.join(', ')} (alérgeno registrado). Añadido a la cesta (${quantity}).`;
+      this.addedProductMessage = this.i18n.phrase(
+        '⚠️ Atención: {name} contiene {allergens} (alérgeno registrado). Añadido a la cesta ({quantity}).',
+        {
+          name: product.name,
+          allergens: this.i18n.localize(conflicts).join(', '),
+          quantity,
+        },
+      );
     } else {
-      this.addedProductMessage = isCa
-        ? `${product.name} afegit a la cistella. Quantitat: ${quantity}.`
-        : `${product.name} añadido a la cesta. Cantidad: ${quantity}.`;
+      this.addedProductMessage = this.i18n.phrase(
+        '{name} añadido a la cesta. Cantidad: {quantity}.',
+        { name: product.name, quantity },
+      );
     }
   }
 

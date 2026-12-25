@@ -80,10 +80,7 @@ export class ProductPage {
 
   addPairingToCart(item: StoreProduct): void {
     this.cartService.addToCart(item.name, item.price, 1, item.number, item.image);
-    const msg =
-      this.i18n.currentLang() === 'ca'
-        ? `${item.name} afegit a la cistella!`
-        : `¡${item.name} añadido a la cesta!`;
+    const msg = this.i18n.phrase('¡{name} añadido a la cesta!', { name: item.name });
     this.showToast(msg);
   }
 

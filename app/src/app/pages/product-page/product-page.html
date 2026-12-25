@@ -19,22 +19,16 @@
         <div class="cross-selling-container">
           <div class="cross-selling-header">
             <span class="pairing-kicker">
-              {{
-                i18n.currentLang() === 'ca'
-                  ? 'CONSELL DEL COLMADO · DES DE 1930'
-                  : 'CONSEJO DEL COLMADO · DESDE 1930'
-              }}
+              {{ i18n.phrase('CONSEJO DEL COLMADO · DESDE 1930') }}
             </span>
             <h2 id="pairing-heading" class="pairing-title">
-              {{
-                i18n.currentLang() === 'ca' ? 'Amb què combina millor?' : '¿Con qué combina mejor?'
-              }}
+              {{ i18n.phrase('¿Con qué combina mejor?') }}
             </h2>
             <p class="pairing-subtitle">
               {{
-                i18n.currentLang() === 'ca'
-                  ? 'Maridatges artesanals seleccionats per la família Sardà per gaudir al màxim:'
-                  : 'Maridajes artesanales seleccionados por la familia Sardà para disfrutar al máximo:'
+                i18n.phrase(
+                  'Maridajes artesanales seleccionados por la familia Sardà para disfrutar al máximo:'
+                )
               }}
             </p>
           </div>
@@ -72,7 +66,7 @@
                       "
                     >
                       <span>+</span>
-                      <span>{{ i18n.currentLang() === 'ca' ? 'Afegir' : 'Añadir' }}</span>
+                      <span>{{ i18n.phrase('Añadir') }}</span>
                     </button>
                   </div>
                 </div>

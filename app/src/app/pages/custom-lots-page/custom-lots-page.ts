@@ -10,10 +10,8 @@ import type { CustomLotDefinition, CustomLotItem } from '@cal-sarda/domain';
 export interface LotPackagingOption {
   id: string;
   name: string;
-  nameCa: string;
   price: number;
   description: string;
-  descriptionCa: string;
   icon: string;
   image: string;
 }
@@ -22,30 +20,24 @@ export const LOT_PACKAGING_OPTIONS: LotPackagingOption[] = [
   {
     id: 'caja-madera',
     name: 'Caja de madera serigrafiada Cal Sardà',
-    nameCa: 'Caixa de fusta serigrafiada Cal Sardà',
     price: 8.5,
     description: 'Elegante caja de pino macizo con grabado del logotipo tradicional de 1930.',
-    descriptionCa: 'Elegent caixa de pi massís amb gravat del logotip tradicional de 1930.',
     icon: '🪵',
     image: '/images/gift-lots/caja-lote-llenala-con-lo-que-quieras.jpg',
   },
   {
     id: 'cesta-mimbre',
     name: 'Cesta de mimbre tradicional',
-    nameCa: 'Cistella de vímet tradicional',
     price: 12.0,
     description: 'Cesta artesana tejida a mano con asas de cuero y base acolchada.',
-    descriptionCa: 'Cistella artesana teixida a mà amb nanses de cuir i base encoixinada.',
     icon: '🧺',
     image: '/images/gift-lots/lote-gourmet-tradicional.jpg',
   },
   {
     id: 'estuche-kraft',
     name: 'Estuche de cartón kraft sostenible',
-    nameCa: 'Estoig de cartró kraft sostenible',
     price: 4.5,
     description: 'Presentación ecológica y reciclable con lazo de rafia natural.',
-    descriptionCa: 'Presentació ecològica i reciclable amb llaç de ràfia natural.',
     icon: '📦',
     image: '/images/gift-lots/lote-de-productos-catalanes-artesanos.jpg',
   },
@@ -248,8 +240,9 @@ export class CustomLotsPage implements OnInit {
 
   addCustomLotToCart(): void {
     const pkg = this.selectedPackaging();
-    const isCa = this.i18n.currentLang() === 'ca';
-    const pkgName = isCa ? pkg.nameCa : pkg.name;
+    // El nombre queda en el pedido que lee la tienda: en catalán o, si no, en castellano.
+    const inCatalan = this.i18n.currentLang() === 'ca';
+    const pkgName = inCatalan ? this.i18n.phrase(pkg.name) : pkg.name;
 
     const items: CustomLotItem[] = this.selectedLotItemsList().map((it) => ({
       name: it.product.name,
@@ -266,8 +259,8 @@ export class CustomLotsPage implements OnInit {
       recipientName: this.recipientName().trim() || undefined,
     };
 
-    const lotName = isCa
-      ? `Lot a mida Cal Sardà (${pkgName})`
+    const lotName = inCatalan
+      ? this.i18n.phrase('Lote a medida Cal Sardà ({packaging})', { packaging: pkgName })
       : `Lote a medida Cal Sardà (${pkgName})`;
 
     this.cartService.addToCart(lotName, this.totalPrice(), 1, 'CUSTOM-LOT', pkg.image, customLot);

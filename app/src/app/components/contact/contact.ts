@@ -1,9 +1,10 @@
 import { Component, inject, Input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { I18nService } from '../../services/i18n';
 
 @Component({
   selector: 'app-contact',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './contact.html',
   styleUrl: './contact.css',
 })

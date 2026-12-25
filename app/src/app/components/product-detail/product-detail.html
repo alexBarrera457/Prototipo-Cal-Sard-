@@ -91,20 +91,14 @@
       [attr.aria-label]="i18n.phrase('Información sobre alérgenos y dietas')"
     >
       @if (isGlutenFree) {
-        <span class="dietary-badge badge-gluten"
-          >🌾 {{ i18n.currentLang() === 'ca' ? 'Sense Gluten' : 'Sin Gluten' }}</span
-        >
+        <span class="dietary-badge badge-gluten">🌾 {{ i18n.phrase('Sin Gluten') }}</span>
       }
       @if (isLactoseFree) {
-        <span class="dietary-badge badge-lactose"
-          >🥛 {{ i18n.currentLang() === 'ca' ? 'Sense Lactosa' : 'Sin Lactosa' }}</span
-        >
+        <span class="dietary-badge badge-lactose">🥛 {{ i18n.phrase('Sin Lactosa') }}</span>
       }
       @if (hasAllergenInfo) {
         <div class="product-allergens-tags">
-          <span class="allergens-label">{{
-            i18n.currentLang() === 'ca' ? 'Al·lèrgens presents:' : 'Alérgenos presentes:'
-          }}</span>
+          <span class="allergens-label">{{ i18n.phrase('Alérgenos presentes:') }}</span>
           @for (all of product.allergens; track all) {
             <span class="allergen-tag">⚠️ {{ i18n.phrase(all) }}</span>
           }
@@ -117,19 +111,11 @@
         <div class="user-allergen-alert" role="alert">
           <span class="alert-icon">⚠️</span>
           <span>
-            <strong>{{
-              i18n.currentLang() === 'ca'
-                ? 'Atenció d’al·lèrgens personals:'
-                : 'Atención de alérgenos personales:'
-            }}</strong>
+            <strong>{{ i18n.phrase('Atención de alérgenos personales:') }}</strong>
             {{
-              i18n.currentLang() === 'ca'
-                ? 'Aquest producte conté ' +
-                  i18n.localize(userAllergenConflict).join(', ') +
-                  ' (marcat a les teves preferències).'
-                : 'Este producto contiene ' +
-                  i18n.localize(userAllergenConflict).join(', ') +
-                  ' (registrado en tus intolerancias).'
+              i18n.phrase('Este producto contiene {allergens} (registrado en tus intolerancias).', {
+                allergens: i18n.localize(userAllergenConflict).join(', '),
+              })
             }}
           </span>
         </div>

@@ -3,13 +3,7 @@
 } @else {
   <header class="shop-intro">
     <span>{{ i18n.t('store.intro_kicker') }}</span>
-    <h1>
-      @if (i18n.currentLang() === 'ca') {
-        Una selecció<br />per gaudir a casa.
-      } @else {
-        Una selección<br />para disfrutar en casa.
-      }
-    </h1>
+    <h1>{{ i18n.phrase('Una selección') }}<br />{{ i18n.phrase('para disfrutar en casa.') }}</h1>
     <p>
       {{ i18n.t('store.intro_desc') }}
     </p>
