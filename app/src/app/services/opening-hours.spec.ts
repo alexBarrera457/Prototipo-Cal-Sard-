@@ -31,4 +31,11 @@ describe('Horario del comercio', () => {
     expect(getStoreDay(day(iso)).open).toBe(false);
     expect(getClosedReason(day(iso), 'es')).toContain(name);
   });
+
+  it('explica en francés por qué está cerrado', () => {
+    expect(getClosedReason(new Date('2026-12-25T12:00:00'), 'fr')).toBe(
+      'Fermé pour Noël. Choisissez un autre jour.',
+    );
+    expect(getClosedReason(new Date('2026-12-27T12:00:00'), 'fr')).toContain('dimanche');
+  });
 });

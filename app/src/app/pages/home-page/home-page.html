@@ -28,11 +28,7 @@
           decoding="async"
         />
         <figcaption>
-          {{
-            i18n.currentLang() === 'ca'
-              ? 'El dia a dia a la botiga familiar'
-              : 'El día a día en la tienda familiar'
-          }}
+          {{ i18n.phrase('El día a día en la tienda familiar') }}
         </figcaption>
       </figure>
     </div>
@@ -133,7 +129,7 @@
                   "
                 >
                   <span>🛒</span>
-                  <span>{{ i18n.currentLang() === 'ca' ? 'Afegir' : 'Añadir' }}</span>
+                  <span>{{ i18n.phrase('Añadir') }}</span>
                 </button>
               </div>
             </div>

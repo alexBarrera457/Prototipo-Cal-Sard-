@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Meta } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { describe, beforeEach, it, expect } from 'vitest';
 import { ContactPage } from './contact-page';
 
@@ -11,7 +12,7 @@ describe('ContactPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContactPage],
-      providers: [Meta],
+      providers: [Meta, provideRouter([])],
     }).compileComponents();
 
     meta = TestBed.inject(Meta);

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { I18nService } from './i18n';
+import { UI_FR } from '../i18n/ui-fr';
+import { I18nService, TRANSLATIONS } from './i18n';
 
 describe('I18nService', () => {
   let service: I18nService;
@@ -106,5 +107,28 @@ describe('I18nService', () => {
     expect(service.t('admin.status_recibido')).toBe('Rebut');
     expect(service.t('admin.status_en_preparacion')).toBe('En preparació');
     expect(service.t('admin.action_prepare')).toBe('Passar a preparació');
+  });
+
+  it('muestra la web en francés y recuerda el idioma', () => {
+    service.setLanguage('fr');
+    expect(service.t('nav.cart')).toBe('Votre panier');
+    expect(service.phrase('Buscar')).toBe('Rechercher');
+    expect(service.translateCategory('EMBUTIDOS')).toBe('Charcuterie');
+    expect(document.documentElement.lang).toBe('fr');
+    expect(localStorage.getItem('cal-sarda-lang')).toBe('fr');
+  });
+
+  it('deja en castellano el panel de administración cuando la web está en francés', () => {
+    service.setLanguage('fr');
+    expect(service.t('admin.orders_title')).toBe('Gestión de Pedidos y Encargos');
+  });
+
+  it('tiene en francés todos los textos públicos, con sus huecos', () => {
+    const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+    const isPublic = (key: string) => !/^admin|^(stock_alert|abandoned_cart)\.admin_/.test(key);
+    for (const [key, spanish] of Object.entries(TRANSLATIONS.es).filter(([key]) => isPublic(key))) {
+      expect(UI_FR[key], key).toBeTruthy();
+      expect(holes(UI_FR[key]), key).toEqual(holes(spanish));
+    }
   });
 });

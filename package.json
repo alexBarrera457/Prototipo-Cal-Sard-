@@ -10,6 +10,7 @@
   "scripts": {
     "start": "npm start --workspace=@cal-sarda/app",
     "build": "npm run build --workspace=@cal-sarda/app",
+    "build:pages": "node scripts/build-github-pages.mjs",
     "test": "npm test --workspace=@cal-sarda/app -- --watch=false",
     "test:watch": "npm test --workspace=@cal-sarda/app",
     "test:db": "node --test scripts/supabase-policies.test.mjs",
