@@ -12,7 +12,7 @@
       <span class="eyebrow">{{ i18n.t('account.kicker') }}</span>
       <h1 id="account-title">
         @if (auth.currentUser(); as user) {
-          {{ i18n.currentLang() === 'ca' ? 'El teu compte' : 'Tu cuenta' }}
+          {{ i18n.phrase('Tu cuenta') }}
         } @else {
           {{ i18n.t('account.welcome_back') }}
         }
@@ -20,9 +20,9 @@
       <p>
         @if (auth.currentUser(); as user) {
           {{
-            i18n.currentLang() === 'ca'
-              ? 'Benvingut/da a la teva àrea de Cal Sardà. Revisa l’estat en viu dels teus encàrrecs i repeteix les teves compres fàcilment.'
-              : 'Bienvenido/a a tu área de Cal Sardà. Consulta el estado en vivo de tus pedidos y repite tus compras fácilmente.'
+            i18n.phrase(
+              'Bienvenido/a a tu área de Cal Sardà. Consulta el estado en vivo de tus pedidos y repite tus compras fácilmente.'
+            )
           }}
         } @else {
           {{ i18n.t('account.welcome_desc') }}
@@ -38,8 +38,8 @@
             </p>
             <p>
               • Admin: <code>admin&#64;calsarda.com</code> / <code>admin1930</code><br />
-              • {{ i18n.currentLang() === 'ca' ? 'Client' : 'Cliente' }}:
-              <code>cliente&#64;calsarda.com</code> / <code>cliente1930</code>
+              • {{ i18n.phrase('Cliente') }}: <code>cliente&#64;calsarda.com</code> /
+              <code>cliente1930</code>
             </p>
           </div>
         </div>
@@ -87,9 +87,9 @@
                 <h4>{{ i18n.t('account.admin_badge') }} · Cal Sardà</h4>
                 <p>
                   {{
-                    i18n.currentLang() === 'ca'
-                      ? 'Accedeix al tauler de gestió d’encàrrecs i catàleg de l’obrador.'
-                      : 'Accede al panel de control para gestionar pedidos y el catálogo del obrador.'
+                    i18n.phrase(
+                      'Accede al panel de control para gestionar pedidos y el catálogo del obrador.'
+                    )
                   }}
                 </p>
               </div>
@@ -552,11 +552,11 @@
               <div class="profile-card">
                 <div class="profile-card-header">
                   <h3>
-                    {{ i18n.currentLang() === 'ca' ? 'Dades Personals' : 'Datos Personales' }}
+                    {{ i18n.phrase('Datos Personales') }}
                   </h3>
                   @if (!isEditingProfile()) {
                     <button type="button" class="btn-edit-profile" (click)="startEditProfile()">
-                      ✏️ {{ i18n.currentLang() === 'ca' ? 'Editar dades' : 'Editar datos' }}
+                      ✏️ {{ i18n.phrase('Editar datos') }}
                     </button>
                   }
                 </div>
@@ -564,9 +564,7 @@
                 @if (!isEditingProfile()) {
                   <div class="dashboard-details">
                     <div class="detail-item">
-                      <span class="detail-label">{{
-                        i18n.currentLang() === 'ca' ? 'Nom i cognoms' : 'Nombre y apellidos'
-                      }}</span>
+                      <span class="detail-label">{{ i18n.phrase('Nombre y apellidos') }}</span>
                       <strong class="detail-value">{{ user.name }}</strong>
                     </div>
                     <div class="detail-item">
@@ -580,26 +578,18 @@
                       }}</span>
                     </div>
                     <div class="detail-item">
-                      <span class="detail-label">{{
-                        i18n.currentLang() === 'ca' ? 'Rol a la plataforma' : 'Rol en la plataforma'
-                      }}</span>
+                      <span class="detail-label">{{ i18n.phrase('Rol en la plataforma') }}</span>
                       <span class="detail-value">{{
                         user.role === 'admin'
-                          ? i18n.currentLang() === 'ca'
-                            ? 'Administrador de l’Obrador'
-                            : 'Administrador del Obrador'
-                          : i18n.currentLang() === 'ca'
-                            ? 'Client Particular'
-                            : 'Cliente Particular'
+                          ? i18n.phrase('Administrador del Obrador')
+                          : i18n.phrase('Cliente Particular')
                       }}</span>
                     </div>
                   </div>
                 } @else {
                   <form class="profile-edit-form" (ngSubmit)="saveProfile()">
                     <div class="form-group">
-                      <label for="edit-name">{{
-                        i18n.currentLang() === 'ca' ? 'Nom i cognoms' : 'Nombre y apellidos'
-                      }}</label>
+                      <label for="edit-name">{{ i18n.phrase('Nombre y apellidos') }}</label>
                       <input
                         id="edit-name"
                         type="text"
@@ -624,9 +614,9 @@
                       />
                       <small class="form-hint">
                         {{
-                          i18n.currentLang() === 'ca'
-                            ? 'Utilitzat per avisar-te quan el teu encàrrec estigui llest a Marina 237.'
-                            : 'Utilizado para avisarte cuando tu pedido esté listo en Marina 237.'
+                          i18n.phrase(
+                            'Utilizado para avisarte cuando tu pedido esté listo en Marina 237.'
+                          )
                         }}
                       </small>
                     </div>
@@ -641,9 +631,9 @@
                       />
                       <small class="form-hint">
                         {{
-                          i18n.currentLang() === 'ca'
-                            ? 'El correu electrònic és el teu identificador d’accés i no es pot modificar directament.'
-                            : 'El correo electrónico es tu identificador de acceso y no se puede modificar directamente.'
+                          i18n.phrase(
+                            'El correo electrónico es tu identificador de acceso y no se puede modificar directamente.'
+                          )
                         }}
                       </small>
                     </div>
@@ -659,12 +649,8 @@
                       <button type="submit" class="btn-save-profile" [disabled]="profileSaving()">
                         {{
                           profileSaving()
-                            ? i18n.currentLang() === 'ca'
-                              ? 'Desant...'
-                              : 'Guardando...'
-                            : i18n.currentLang() === 'ca'
-                              ? 'Desar canvis'
-                              : 'Guardar cambios'
+                            ? i18n.phrase('Guardando...')
+                            : i18n.phrase('Guardar cambios')
                         }}
                       </button>
                       <button
@@ -673,7 +659,7 @@
                         (click)="cancelEditProfile()"
                         [disabled]="profileSaving()"
                       >
-                        {{ i18n.currentLang() === 'ca' ? 'Cancel·lar' : 'Cancelar' }}
+                        {{ i18n.phrase('Cancelar') }}
                       </button>
                     </div>
                   </form>
@@ -685,18 +671,12 @@
                 <div class="profile-card-header">
                   <h3>
                     🔒
-                    {{
-                      i18n.currentLang() === 'ca'
-                        ? 'Seguretat i Contrasenya'
-                        : 'Seguridad y Contraseña'
-                    }}
+                    {{ i18n.phrase('Seguridad y Contraseña') }}
                   </h3>
                   @if (!isChangingPassword()) {
                     <button type="button" class="btn-edit-profile" (click)="startChangePassword()">
                       🔑
-                      {{
-                        i18n.currentLang() === 'ca' ? 'Canviar contrasenya' : 'Cambiar contraseña'
-                      }}
+                      {{ i18n.phrase('Cambiar contraseña') }}
                     </button>
                   }
                 </div>
@@ -704,17 +684,15 @@
                 @if (!isChangingPassword()) {
                   <p class="security-info-text">
                     {{
-                      i18n.currentLang() === 'ca'
-                        ? 'La teva contrasenya està encriptada de forma segura. Pots actualitzar-la en qualsevol moment introduint la teva contrasenya actual.'
-                        : 'Tu contraseña está encriptada de forma segura. Puedes actualizarla en cualquier momento introduciendo tu clave actual.'
+                      i18n.phrase(
+                        'Tu contraseña está encriptada de forma segura. Puedes actualizarla en cualquier momento introduciendo tu clave actual.'
+                      )
                     }}
                   </p>
                 } @else {
                   <form class="profile-edit-form" (ngSubmit)="savePassword()">
                     <div class="form-group">
-                      <label for="current-password">{{
-                        i18n.currentLang() === 'ca' ? 'Contrasenya actual' : 'Contraseña actual'
-                      }}</label>
+                      <label for="current-password">{{ i18n.phrase('Contraseña actual') }}</label>
                       <input
                         id="current-password"
                         type="password"
@@ -728,9 +706,7 @@
 
                     <div class="form-group">
                       <label for="new-password">{{
-                        i18n.currentLang() === 'ca'
-                          ? 'Nova contrasenya (mínim 8 caràcters)'
-                          : 'Nueva contraseña (mínimo 8 caracteres)'
+                        i18n.phrase('Nueva contraseña (mínimo 8 caracteres)')
                       }}</label>
                       <input
                         id="new-password"
@@ -746,9 +722,7 @@
 
                     <div class="form-group">
                       <label for="confirm-password">{{
-                        i18n.currentLang() === 'ca'
-                          ? 'Confirmar nova contrasenya'
-                          : 'Confirmar nueva contraseña'
+                        i18n.phrase('Confirmar nueva contraseña')
                       }}</label>
                       <input
                         id="confirm-password"
@@ -773,12 +747,8 @@
                       <button type="submit" class="btn-save-profile" [disabled]="passwordSaving()">
                         {{
                           passwordSaving()
-                            ? i18n.currentLang() === 'ca'
-                              ? 'Actualitzant...'
-                              : 'Actualizando...'
-                            : i18n.currentLang() === 'ca'
-                              ? 'Actualitzar contrasenya'
-                              : 'Actualizar contraseña'
+                            ? i18n.phrase('Actualizando...')
+                            : i18n.phrase('Actualizar contraseña')
                         }}
                       </button>
                       <button
@@ -787,7 +757,7 @@
                         (click)="cancelChangePassword()"
                         [disabled]="passwordSaving()"
                       >
-                        {{ i18n.currentLang() === 'ca' ? 'Cancel·lar' : 'Cancelar' }}
+                        {{ i18n.phrase('Cancelar') }}
                       </button>
                     </div>
                   </form>
@@ -803,21 +773,15 @@
               <div class="addresses-section-header">
                 <div>
                   <h3>
-                    {{
-                      i18n.currentLang() === 'ca' ? 'Llibreta d’Adreces' : 'Libreta de Direcciones'
-                    }}
+                    {{ i18n.phrase('Libreta de Direcciones') }}
                   </h3>
                   <p>
-                    {{
-                      i18n.currentLang() === 'ca'
-                        ? 'Gestiona les teves ubicacions habituals de lliurament a domicili.'
-                        : 'Gestiona tus ubicaciones habituales de entrega a domicilio.'
-                    }}
+                    {{ i18n.phrase('Gestiona tus ubicaciones habituales de entrega a domicilio.') }}
                   </p>
                 </div>
                 @if (!isEditingAddress()) {
                   <button type="button" class="btn-add-address" (click)="openNewAddressForm()">
-                    + {{ i18n.currentLang() === 'ca' ? 'Nova adreça' : 'Nueva dirección' }}
+                    + {{ i18n.phrase('Nueva dirección') }}
                   </button>
                 }
               </div>
@@ -830,12 +794,8 @@
                     <h4>
                       {{
                         editingAddressId()
-                          ? i18n.currentLang() === 'ca'
-                            ? 'Editar adreça'
-                            : 'Editar dirección'
-                          : i18n.currentLang() === 'ca'
-                            ? 'Nova adreça de lliurament'
-                            : 'Nueva dirección de entrega'
+                          ? i18n.phrase('Editar dirección')
+                          : i18n.phrase('Nueva dirección de entrega')
                       }}
                     </h4>
                   </div>
@@ -844,9 +804,7 @@
                     <div class="form-row-2">
                       <div class="form-group">
                         <label for="addr-alias">{{
-                          i18n.currentLang() === 'ca'
-                            ? 'Àlies (ex. Casa, Feina)'
-                            : 'Alias (ej. Casa, Trabajo)'
+                          i18n.phrase('Alias (ej. Casa, Trabajo)')
                         }}</label>
                         <input
                           id="addr-alias"
@@ -860,9 +818,7 @@
                       </div>
 
                       <div class="form-group">
-                        <label for="addr-postal-code">{{
-                          i18n.currentLang() === 'ca' ? 'Codi Postal' : 'Código Postal'
-                        }}</label>
+                        <label for="addr-postal-code">{{ i18n.phrase('Código Postal') }}</label>
                         <input
                           id="addr-postal-code"
                           type="text"
@@ -878,9 +834,7 @@
 
                     <div class="form-group">
                       <label for="addr-street">{{
-                        i18n.currentLang() === 'ca'
-                          ? 'Carrer, número, pis, porta'
-                          : 'Calle, número, piso, puerta'
+                        i18n.phrase('Calle, número, piso, puerta')
                       }}</label>
                       <input
                         id="addr-street"
@@ -896,9 +850,7 @@
 
                     <div class="form-row-2">
                       <div class="form-group">
-                        <label for="addr-city">{{
-                          i18n.currentLang() === 'ca' ? 'Ciutat' : 'Ciudad'
-                        }}</label>
+                        <label for="addr-city">{{ i18n.phrase('Ciudad') }}</label>
                         <input
                           id="addr-city"
                           type="text"
@@ -911,9 +863,7 @@
                       </div>
 
                       <div class="form-group">
-                        <label for="addr-province">{{
-                          i18n.currentLang() === 'ca' ? 'Província' : 'Provincia'
-                        }}</label>
+                        <label for="addr-province">{{ i18n.phrase('Provincia') }}</label>
                         <input
                           id="addr-province"
                           type="text"
@@ -933,11 +883,7 @@
                           [(ngModel)]="addrIsDefault"
                           [disabled]="addressSaving()"
                         />
-                        <span>{{
-                          i18n.currentLang() === 'ca'
-                            ? 'Marcar com a adreça predeterminada'
-                            : 'Marcar como dirección predeterminada'
-                        }}</span>
+                        <span>{{ i18n.phrase('Marcar como dirección predeterminada') }}</span>
                       </label>
                     </div>
 
@@ -952,12 +898,8 @@
                       <button type="submit" class="btn-save-profile" [disabled]="addressSaving()">
                         {{
                           addressSaving()
-                            ? i18n.currentLang() === 'ca'
-                              ? 'Desant...'
-                              : 'Guardando...'
-                            : i18n.currentLang() === 'ca'
-                              ? 'Desar adreça'
-                              : 'Guardar dirección'
+                            ? i18n.phrase('Guardando...')
+                            : i18n.phrase('Guardar dirección')
                         }}
                       </button>
                       <button
@@ -966,7 +908,7 @@
                         (click)="cancelAddressForm()"
                         [disabled]="addressSaving()"
                       >
-                        {{ i18n.currentLang() === 'ca' ? 'Cancel·lar' : 'Cancelar' }}
+                        {{ i18n.phrase('Cancelar') }}
                       </button>
                     </div>
                   </form>
@@ -985,9 +927,7 @@
                           @if (addr.isDefault) {
                             <span class="default-badge">
                               ★
-                              {{
-                                i18n.currentLang() === 'ca' ? 'Predeterminada' : 'Predeterminada'
-                              }}
+                              {{ i18n.phrase('Predeterminada') }}
                             </span>
                           }
                         </div>
@@ -1012,9 +952,7 @@
                               [title]="i18n.phrase('Establecer como dirección predeterminada')"
                             >
                               ★
-                              {{
-                                i18n.currentLang() === 'ca' ? 'Predeterminada' : 'Predeterminada'
-                              }}
+                              {{ i18n.phrase('Predeterminada') }}
                             </button>
                           }
                           <button
@@ -1022,7 +960,7 @@
                             class="btn-addr-action"
                             (click)="openEditAddressForm(addr)"
                           >
-                            ✏️ {{ i18n.currentLang() === 'ca' ? 'Editar' : 'Editar' }}
+                            ✏️ {{ i18n.phrase('Editar') }}
                           </button>
                           <button
                             type="button"
@@ -1074,17 +1012,13 @@
                   <div>
                     <h3>
                       🏢
-                      {{
-                        i18n.currentLang() === 'ca'
-                          ? 'Dades Fiscals de Facturació'
-                          : 'Datos Fiscales de Facturación'
-                      }}
+                      {{ i18n.phrase('Datos Fiscales de Facturación') }}
                     </h3>
                     <p class="section-subtitle">
                       {{
-                        i18n.currentLang() === 'ca'
-                          ? 'Dades de la teva empresa o activitat autònoma per a l’emissió automàtica de factures oficials amb NIF/CIF desglossat.'
-                          : 'Datos de tu empresa o actividad autónoma para la emisión automática de facturas oficiales con NIF/CIF desglosado.'
+                        i18n.phrase(
+                          'Datos de tu empresa o actividad autónoma para la emisión automática de facturas oficiales con NIF/CIF desglosado.'
+                        )
                       }}
                     </p>
                   </div>
@@ -1093,12 +1027,8 @@
                       ✏️
                       {{
                         user.fiscalData
-                          ? i18n.currentLang() === 'ca'
-                            ? 'Editar dades'
-                            : 'Editar datos'
-                          : i18n.currentLang() === 'ca'
-                            ? 'Afegir NIF/CIF'
-                            : 'Añadir NIF/CIF'
+                          ? i18n.phrase('Editar datos')
+                          : i18n.phrase('Añadir NIF/CIF')
                       }}
                     </button>
                   }
@@ -1109,23 +1039,17 @@
                     <div class="dashboard-details">
                       <div class="detail-item">
                         <span class="detail-label">{{
-                          i18n.currentLang() === 'ca'
-                            ? 'Raó Social / Empresa'
-                            : 'Razón Social / Empresa'
+                          i18n.phrase('Razón Social / Empresa')
                         }}</span>
                         <strong class="detail-value">{{ fiscal.companyName }}</strong>
                       </div>
                       <div class="detail-item">
-                        <span class="detail-label">{{
-                          i18n.currentLang() === 'ca' ? 'NIF / CIF' : 'NIF / CIF'
-                        }}</span>
+                        <span class="detail-label">{{ i18n.phrase('NIF / CIF') }}</span>
                         <strong class="detail-value">{{ fiscal.taxId }}</strong>
                       </div>
                       @if (fiscal.address) {
                         <div class="detail-item">
-                          <span class="detail-label">{{
-                            i18n.currentLang() === 'ca' ? 'Domicili Fiscal' : 'Domicilio Fiscal'
-                          }}</span>
+                          <span class="detail-label">{{ i18n.phrase('Domicilio Fiscal') }}</span>
                           <span class="detail-value"
                             >{{ fiscal.address }}, {{ fiscal.postalCode }} {{ fiscal.city }}</span
                           >
@@ -1136,9 +1060,9 @@
                     <div class="fiscal-empty-notice">
                       <p>
                         {{
-                          i18n.currentLang() === 'ca'
-                            ? 'Encara no has configurat les teves dades fiscals. Afegeix el teu NIF/CIF si desitges rebre factures oficials deduebles.'
-                            : 'Aún no has configurado tus datos fiscales. Añade tu NIF/CIF si deseas recibir facturas oficiales deducibles.'
+                          i18n.phrase(
+                            'Aún no has configurado tus datos fiscales. Añade tu NIF/CIF si deseas recibir facturas oficiales deducibles.'
+                          )
                         }}
                       </p>
                     </div>
@@ -1148,9 +1072,7 @@
                     <div class="form-row-2">
                       <div class="form-group">
                         <label for="fiscal-company">{{
-                          i18n.currentLang() === 'ca'
-                            ? 'Raó Social o Nom Fiscal'
-                            : 'Razón Social o Nombre Fiscal'
+                          i18n.phrase('Razón Social o Nombre Fiscal')
                         }}</label>
                         <input
                           id="fiscal-company"
@@ -1165,9 +1087,7 @@
                       </div>
 
                       <div class="form-group">
-                        <label for="fiscal-taxid">{{
-                          i18n.currentLang() === 'ca' ? 'NIF / CIF' : 'NIF / CIF'
-                        }}</label>
+                        <label for="fiscal-taxid">{{ i18n.phrase('NIF / CIF') }}</label>
                         <input
                           id="fiscal-taxid"
                           type="text"
@@ -1182,9 +1102,7 @@
                     </div>
 
                     <div class="form-group">
-                      <label for="fiscal-address">{{
-                        i18n.currentLang() === 'ca' ? 'Adreça Fiscal' : 'Dirección Fiscal'
-                      }}</label>
+                      <label for="fiscal-address">{{ i18n.phrase('Dirección Fiscal') }}</label>
                       <input
                         id="fiscal-address"
                         type="text"
@@ -1198,9 +1116,7 @@
 
                     <div class="form-row-2">
                       <div class="form-group">
-                        <label for="fiscal-postal-code">{{
-                          i18n.currentLang() === 'ca' ? 'Codi Postal' : 'Código Postal'
-                        }}</label>
+                        <label for="fiscal-postal-code">{{ i18n.phrase('Código Postal') }}</label>
                         <input
                           id="fiscal-postal-code"
                           type="text"
@@ -1213,9 +1129,7 @@
                       </div>
 
                       <div class="form-group">
-                        <label for="fiscal-city">{{
-                          i18n.currentLang() === 'ca' ? 'Ciutat' : 'Ciudad'
-                        }}</label>
+                        <label for="fiscal-city">{{ i18n.phrase('Ciudad') }}</label>
                         <input
                           id="fiscal-city"
                           type="text"
@@ -1238,12 +1152,8 @@
                       <button type="submit" class="btn-save-profile" [disabled]="fiscalSaving()">
                         {{
                           fiscalSaving()
-                            ? i18n.currentLang() === 'ca'
-                              ? 'Desant...'
-                              : 'Guardando...'
-                            : i18n.currentLang() === 'ca'
-                              ? 'Desar dades fiscals'
-                              : 'Guardar datos fiscales'
+                            ? i18n.phrase('Guardando...')
+                            : i18n.phrase('Guardar datos fiscales')
                         }}
                       </button>
                       <button
@@ -1252,7 +1162,7 @@
                         (click)="cancelEditFiscalForm()"
                         [disabled]="fiscalSaving()"
                       >
-                        {{ i18n.currentLang() === 'ca' ? 'Cancel·lar' : 'Cancelar' }}
+                        {{ i18n.phrase('Cancelar') }}
                       </button>
                     </div>
                   </form>
@@ -1347,9 +1257,7 @@
                           (change)="prefCutThickness.set('muy_fino')"
                         />
                         <div class="pref-option-content">
-                          <strong>{{
-                            i18n.currentLang() === 'ca' ? 'Molt fi' : 'Muy fino'
-                          }}</strong>
+                          <strong>{{ i18n.phrase('Muy fino') }}</strong>
                           <small>{{ i18n.t('account.pref_cut_muy_fino') }}</small>
                         </div>
                       </label>
@@ -1366,9 +1274,7 @@
                           (change)="prefCutThickness.set('estandar')"
                         />
                         <div class="pref-option-content">
-                          <strong>{{
-                            i18n.currentLang() === 'ca' ? 'Estàndard' : 'Estándar'
-                          }}</strong>
+                          <strong>{{ i18n.phrase('Estándar') }}</strong>
                           <small>{{ i18n.t('account.pref_cut_estandar') }}</small>
                         </div>
                       </label>
@@ -1385,7 +1291,7 @@
                           (change)="prefCutThickness.set('grueso')"
                         />
                         <div class="pref-option-content">
-                          <strong>{{ i18n.currentLang() === 'ca' ? 'Gruixut' : 'Grueso' }}</strong>
+                          <strong>{{ i18n.phrase('Grueso') }}</strong>
                           <small>{{ i18n.t('account.pref_cut_grueso') }}</small>
                         </div>
                       </label>
@@ -1410,9 +1316,7 @@
                           (change)="prefPackaging.set('vacio_100g')"
                         />
                         <div class="pref-option-content">
-                          <strong>{{
-                            i18n.currentLang() === 'ca' ? 'Al buit (100 g)' : 'Al vacío (100 g)'
-                          }}</strong>
+                          <strong>{{ i18n.phrase('Al vacío (100 g)') }}</strong>
                           <small>{{ i18n.t('account.pref_pack_vacio_100g') }}</small>
                         </div>
                       </label>
@@ -1429,9 +1333,7 @@
                           (change)="prefPackaging.set('vacio_200g')"
                         />
                         <div class="pref-option-content">
-                          <strong>{{
-                            i18n.currentLang() === 'ca' ? 'Al buit (200 g)' : 'Al vacío (200 g)'
-                          }}</strong>
+                          <strong>{{ i18n.phrase('Al vacío (200 g)') }}</strong>
                           <small>{{ i18n.t('account.pref_pack_vacio_200g') }}</small>
                         </div>
                       </label>
@@ -1448,9 +1350,7 @@
                           (change)="prefPackaging.set('papel_colmado')"
                         />
                         <div class="pref-option-content">
-                          <strong>{{
-                            i18n.currentLang() === 'ca' ? 'Paper tradicional' : 'Papel tradicional'
-                          }}</strong>
+                          <strong>{{ i18n.phrase('Papel tradicional') }}</strong>
                           <small>{{ i18n.t('account.pref_pack_papel') }}</small>
                         </div>
                       </label>
@@ -1505,9 +1405,7 @@
                     <button type="submit" class="btn-save-profile" [disabled]="preferenceSaving()">
                       {{
                         preferenceSaving()
-                          ? i18n.currentLang() === 'ca'
-                            ? 'Desant...'
-                            : 'Guardando...'
+                          ? i18n.phrase('Guardando...')
                           : i18n.t('account.pref_save_btn')
                       }}
                     </button>
@@ -1991,17 +1889,9 @@
             @if (emailField.invalid && (emailField.touched || loginForm.submitted)) {
               <span class="field-error" role="alert">
                 @if (emailField.errors?.['required']) {
-                  {{
-                    i18n.currentLang() === 'ca'
-                      ? 'Escriu el teu correu electrònic.'
-                      : 'Escribe tu correo electrónico.'
-                  }}
+                  {{ i18n.phrase('Escribe tu correo electrónico.') }}
                 } @else {
-                  {{
-                    i18n.currentLang() === 'ca'
-                      ? 'Introdueix un correu electrònic vàlid.'
-                      : 'Introduce un correo electrónico válido.'
-                  }}
+                  {{ i18n.phrase('Introduce un correo electrónico válido.') }}
                 }
               </span>
             }
@@ -2044,11 +1934,7 @@
             </div>
             @if (passwordField.invalid && (passwordField.touched || loginForm.submitted)) {
               <span class="field-error" role="alert">
-                {{
-                  i18n.currentLang() === 'ca'
-                    ? 'Escriu la teva contrasenya.'
-                    : 'Escribe tu contraseña.'
-                }}
+                {{ i18n.phrase('Escribe tu contraseña.') }}
               </span>
             }
           </div>
@@ -2066,9 +1952,9 @@
                 {{ i18n.t('account.email_sent_desc') }}
               } @else {
                 {{
-                  i18n.currentLang() === 'ca'
-                    ? 'Introdueix un correu electrònic vàlid per sol·licitar l’enllaç de restabliment.'
-                    : 'Introduce un correo electrónico válido para solicitar el enlace de restablecimiento.'
+                  i18n.phrase(
+                    'Introduce un correo electrónico válido para solicitar el enlace de restablecimiento.'
+                  )
                 }}
               }
             </p>

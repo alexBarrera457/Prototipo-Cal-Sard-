@@ -255,13 +255,18 @@ export class AdminOrders {
     this.invoicingService.printInvoice(invoice);
   }
 
+  /** Las hojas de preparación son para el equipo: en catalán o, si no, en castellano. */
+  private slipLanguage(): 'ca' | 'es' {
+    return this.i18n.currentLang() === 'ca' ? 'ca' : 'es';
+  }
+
   downloadPreparationSlip(order: Order): void {
-    this.invoicingService.downloadPreparationSlipPdf(order, this.i18n.currentLang());
+    this.invoicingService.downloadPreparationSlipPdf(order, this.slipLanguage());
     this.showToast(this.i18n.t('admin.toast_slip_downloaded'));
   }
 
   printPreparationSlip(order: Order): void {
-    this.invoicingService.printPreparationSlip(order, this.i18n.currentLang());
+    this.invoicingService.printPreparationSlip(order, this.slipLanguage());
   }
 
   readonly toastMessage = signal<string | null>(null);

@@ -66,9 +66,7 @@
         <div class="b2b-success-actions">
           <button type="button" class="btn-primary-proforma" (click)="downloadProformaPdf()">
             📄
-            {{
-              i18n.currentLang() === 'ca' ? 'Descarregar Proforma PDF' : 'Descargar Proforma PDF'
-            }}
+            {{ i18n.phrase('Descargar Proforma PDF') }}
           </button>
           <button type="button" class="btn-secondary-proforma" (click)="printProforma()">
             🖨️ {{ i18n.t('b2b.btn_print') }}

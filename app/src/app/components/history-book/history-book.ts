@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { BRAND_CA } from '../../i18n/brand-ca';
+import { BRAND_PHRASES } from '../../i18n/brand';
 import { I18nService } from '../../services/i18n';
 
 type HistoryBookPage = {
@@ -81,7 +81,7 @@ export class HistoryBookComponent {
   ];
 
   private readonly localizedPages = computed(() =>
-    this.i18n.localize(this.originalPages, BRAND_CA),
+    this.i18n.localize(this.originalPages, BRAND_PHRASES),
   );
 
   get pages(): HistoryBookPage[] {
@@ -121,7 +121,7 @@ export class HistoryBookComponent {
 
   /** Traduce un texto fijo de la plantilla. */
   tr(text: string, params?: Record<string, string | number>): string {
-    return this.i18n.phrase(text, params, BRAND_CA);
+    return this.i18n.phrase(text, params, BRAND_PHRASES);
   }
 
   showPage(index: number): void {

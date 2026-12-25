@@ -217,6 +217,7 @@
           >
             <option value="ca">Català</option>
             <option value="es">Español</option>
+            <option value="fr">Français</option>
           </select>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
         </label>
@@ -506,7 +507,7 @@
     @if (cartPairings().length > 0) {
       <div class="cart-cross-sell" [attr.aria-label]="i18n.phrase('Recomendaciones del colmado')">
         <span class="cart-cross-sell-title">
-          {{ i18n.currentLang() === 'ca' ? 'Amb què combina millor?' : '¿Con qué combina mejor?' }}
+          {{ i18n.phrase('¿Con qué combina mejor?') }}
         </span>
         <div class="cart-cross-sell-items">
           @for (item of cartPairings(); track item.number) {

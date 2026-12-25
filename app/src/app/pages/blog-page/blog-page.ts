@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { BlogPost } from '@cal-sarda/domain';
 import { BlogService } from '../../services/blog';
 import { I18nService } from '../../services/i18n';
-import { BLOG_CA } from '../../i18n/blog-ca';
+import { BLOG_PHRASES } from '../../i18n/blog';
 import { SeoService } from '../../services/seo';
 
 @Component({
@@ -18,7 +18,7 @@ export class BlogPage {
   public readonly i18n = inject(I18nService);
 
   private readonly localizedArticles = computed(() =>
-    this.i18n.localize(this.blogService.getArticles(), BLOG_CA),
+    this.i18n.localize(this.blogService.getArticles(), BLOG_PHRASES),
   );
 
   get articles(): BlogPost[] {
@@ -39,8 +39,7 @@ export class BlogPage {
   formatDate(dateString: string): string {
     try {
       const date = new Date(dateString);
-      const locale = this.i18n.currentLang() === 'ca' ? 'ca-ES' : 'es-ES';
-      return new Intl.DateTimeFormat(locale, {
+      return new Intl.DateTimeFormat(this.i18n.locale(), {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
