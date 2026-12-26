@@ -122,7 +122,7 @@
             <img
               [ngSrc]="product.image"
               fill
-              [alt]="product.name"
+              [alt]="i18n.phrase(product.name)"
               [class.contain]="product.imageFit === 'contain'"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
               (error)="hideUnavailableProductImage($event)"
@@ -131,7 +131,7 @@
             <a
               class="store-product-overlay"
               [routerLink]="['/tienda-online/producto', getProductSlug(product)]"
-              [attr.aria-label]="i18n.t('store.view_product') + ': ' + product.name"
+              [attr.aria-label]="i18n.t('store.view_product') + ': ' + i18n.phrase(product.name)"
             >
               <span> {{ i18n.t('store.view_product') }} </span>
             </a>
@@ -219,11 +219,11 @@
               </div>
 
               <h3>
-                {{ product.name }}
+                {{ i18n.phrase(product.name) }}
               </h3>
 
               <p>
-                {{ product.shortDescription }}
+                {{ i18n.phrase(product.shortDescription) }}
               </p>
             </div>
 
@@ -237,7 +237,7 @@
               class="store-button"
               type="button"
               (click)="addToCart(product)"
-              [attr.aria-label]="i18n.t('store.add_to_cart') + ' ' + product.name"
+              [attr.aria-label]="i18n.t('store.add_to_cart') + ' ' + i18n.phrase(product.name)"
             >
               {{ i18n.t('store.add_to_cart') }}
             </button>
@@ -246,7 +246,7 @@
               class="store-button store-alert-button"
               type="button"
               (click)="stockAlertService.openAlertModal(product)"
-              [attr.aria-label]="i18n.t('stock_alert.btn_notify') + ' ' + product.name"
+              [attr.aria-label]="i18n.t('stock_alert.btn_notify') + ' ' + i18n.phrase(product.name)"
             >
               🔔 {{ i18n.t('stock_alert.btn_notify') }}
             </button>

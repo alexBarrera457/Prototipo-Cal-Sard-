@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -35,6 +35,12 @@ export class ProductPage {
       this.seo.removeJsonLd('product');
     });
 
+    // También al cambiar de idioma: el título de la pestaña lleva el nombre del producto
+    effect(() => {
+      const product = this.product();
+      if (product) this.updateMetaForProduct(product);
+    });
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const slug = params.get('slug');
       const request = ++this.requestIndex;
@@ -57,7 +63,6 @@ export class ProductPage {
         this.loading.set(false);
         if (product) {
           this.product.set(product);
-          this.updateMetaForProduct(product);
           void this.loadPairings(product);
         } else {
           this.notFound.set(true);
@@ -80,7 +85,9 @@ export class ProductPage {
 
   addPairingToCart(item: StoreProduct): void {
     this.cartService.addToCart(item.name, item.price, 1, item.number, item.image);
-    const msg = this.i18n.phrase('¡{name} añadido a la cesta!', { name: item.name });
+    const msg = this.i18n.phrase('¡{name} añadido a la cesta!', {
+      name: this.i18n.phrase(item.name),
+    });
     this.showToast(msg);
   }
 
@@ -104,7 +111,7 @@ export class ProductPage {
     const description = product.shortDescription || product.description;
 
     this.seo.setMeta({
-      title: product.name,
+      title: this.i18n.phrase(product.name),
       description,
       image: product.image,
       url: `/tienda-online/producto/${slug}`,

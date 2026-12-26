@@ -1,6 +1,7 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import type { Category, Product } from '@cal-sarda/domain';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { I18nService } from './i18n';
 import { SUPABASE_CLIENT } from './supabase';
 
 export type StoreCategory = Category;
@@ -618,6 +619,8 @@ export class ProductsService {
     @Optional()
     @Inject(SUPABASE_CLIENT)
     supabase?: SupabaseClient | null,
+    @Optional()
+    private readonly i18n?: I18nService,
   ) {
     if (repository) {
       this.repository = repository;
@@ -788,6 +791,11 @@ export class ProductsService {
     return getSearchVariants(term);
   }
 
+  /** Nombre del producto en el idioma que está viendo el cliente. */
+  private displayName(product: StoreProduct): string {
+    return this.i18n?.phrase(product.name) ?? product.name;
+  }
+
   /**
    * Búsqueda sincrónica sobre un listado ya disponible en memoria,
    * calculando puntuación ponderada y variantes morfológicas.
@@ -800,10 +808,10 @@ export class ProductsService {
 
     return [...products]
       .map((item) => {
+        // El nombre original también cuenta: es el que consta en pedidos y facturas
+        const names = `${this.displayName(item)} ${item.name}`;
         const searchableText = this.normalizeText(
-          [item.name, item.category, item.description, item.shortDescription, item.number].join(
-            ' ',
-          ),
+          [names, item.category, item.description, item.shortDescription, item.number].join(' '),
         );
 
         let score = 0;
@@ -815,7 +823,7 @@ export class ProductsService {
             return { product: item, score: Number.NEGATIVE_INFINITY };
           }
 
-          const nameText = this.normalizeText(item.name);
+          const nameText = this.normalizeText(names);
           const categoryText = this.normalizeText(item.category);
           const shortDescriptionText = this.normalizeText(item.shortDescription);
           const descriptionText = this.normalizeText(item.description);
@@ -889,7 +897,10 @@ export class ProductsService {
           return products.indexOf(first) - products.indexOf(second);
         }
         case 'name-asc':
-          return first.name.localeCompare(second.name, 'es');
+          return this.displayName(first).localeCompare(
+            this.displayName(second),
+            this.i18n?.currentLang() ?? 'es',
+          );
         case 'price-asc':
           return first.price - second.price;
         case 'price-desc':

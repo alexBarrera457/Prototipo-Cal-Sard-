@@ -39,10 +39,12 @@
                 <a
                   [routerLink]="['/tienda-online/producto', item.slug || item.number]"
                   class="pairing-media"
-                  [attr.aria-label]="i18n.phrase('Ver ficha de {name}', { name: item.name })"
+                  [attr.aria-label]="
+                    i18n.phrase('Ver ficha de {name}', { name: i18n.phrase(item.name) })
+                  "
                 >
                   @if (item.image) {
-                    <img [src]="item.image" [alt]="item.name" loading="lazy" />
+                    <img [src]="item.image" [alt]="i18n.phrase(item.name)" loading="lazy" />
                   } @else {
                     <span class="pairing-placeholder">📦</span>
                   }
@@ -52,7 +54,7 @@
                   <span class="pairing-category">{{ i18n.translateCategory(item.category) }}</span>
                   <h3 class="pairing-name">
                     <a [routerLink]="['/tienda-online/producto', item.slug || item.number]">{{
-                      item.name
+                      i18n.phrase(item.name)
                     }}</a>
                   </h3>
                   <div class="pairing-footer">
@@ -62,7 +64,7 @@
                       class="btn-add-pairing"
                       (click)="addPairingToCart(item)"
                       [attr.aria-label]="
-                        i18n.phrase('Añadir {name} a la cesta', { name: item.name })
+                        i18n.phrase('Añadir {name} a la cesta', { name: i18n.phrase(item.name) })
                       "
                     >
                       <span>+</span>

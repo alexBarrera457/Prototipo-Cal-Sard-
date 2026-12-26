@@ -191,7 +191,7 @@
                     >
                       <img [ngSrc]="product.image" width="48" height="52" alt="" />
                       <span class="search-result-info">
-                        <strong>{{ product.name }}</strong>
+                        <strong>{{ i18n.phrase(product.name) }}</strong>
                         <small>{{ i18n.translateCategory(product.category) }}</small>
                       </span>
                       <strong class="search-result-price">{{ product.price.toFixed(2) }} €</strong>
@@ -514,20 +514,22 @@
             <div class="cart-cross-sell-item">
               <div class="cross-sell-thumb">
                 @if (item.image) {
-                  <img [src]="item.image" [alt]="item.name" loading="lazy" />
+                  <img [src]="item.image" [alt]="i18n.phrase(item.name)" loading="lazy" />
                 } @else {
                   <span>📦</span>
                 }
               </div>
               <div class="cross-sell-details">
-                <span class="cross-sell-name">{{ item.name }}</span>
+                <span class="cross-sell-name">{{ i18n.phrase(item.name) }}</span>
                 <span class="cross-sell-price">{{ item.price.toFixed(2) }} €</span>
               </div>
               <button
                 type="button"
                 class="btn-add-cross-sell"
                 (click)="addPairingFromCart(item)"
-                [attr.aria-label]="i18n.phrase('Añadir {name} a la cesta', { name: item.name })"
+                [attr.aria-label]="
+                  i18n.phrase('Añadir {name} a la cesta', { name: i18n.phrase(item.name) })
+                "
                 [title]="i18n.phrase('Añadir recomendación')"
               >
                 +

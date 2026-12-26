@@ -1454,11 +1454,13 @@
                   @for (product of favoriteProductsList(); track product.number) {
                     <article class="favorite-item-card">
                       <div class="favorite-card-media">
-                        <img [src]="product.image" [alt]="product.name" />
+                        <img [src]="product.image" [alt]="i18n.phrase(product.name)" />
                         <button
                           type="button"
                           class="btn-fav-remove"
-                          [attr.aria-label]="i18n.t('favorites.btn_remove') + ': ' + product.name"
+                          [attr.aria-label]="
+                            i18n.t('favorites.btn_remove') + ': ' + i18n.phrase(product.name)
+                          "
                           (click)="removeFavorite(product.number)"
                           [title]="i18n.phrase('Quitar de favoritos')"
                         >
@@ -1476,10 +1478,12 @@
                               product.slug || product.number,
                             ]"
                           >
-                            {{ product.name }}
+                            {{ i18n.phrase(product.name) }}
                           </a>
                         </h4>
-                        <p class="favorite-card-desc">{{ product.shortDescription }}</p>
+                        <p class="favorite-card-desc">
+                          {{ i18n.phrase(product.shortDescription) }}
+                        </p>
                         <div class="favorite-card-footer">
                           <strong class="favorite-card-price">{{
                             formatCurrency(product.price)

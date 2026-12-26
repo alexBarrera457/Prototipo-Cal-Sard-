@@ -5,7 +5,7 @@
         [ngSrc]="activeImage"
         fill
         priority
-        [alt]="product.name + ' · foto ' + (activeImageIndex + 1)"
+        [alt]="i18n.phrase(product.name) + ' · foto ' + (activeImageIndex + 1)"
         [class.contain]="product.imageFit === 'contain'"
         sizes="(max-width: 900px) 100vw, 50vw"
         (error)="hideUnavailableProductImage($event)"
@@ -34,7 +34,7 @@
       <div
         class="product-gallery-thumbnails"
         role="group"
-        [attr.aria-label]="i18n.phrase('Fotos de {name}', { name: product.name })"
+        [attr.aria-label]="i18n.phrase('Fotos de {name}', { name: i18n.phrase(product.name) })"
       >
         @for (image of galleryImages; track $index; let index = $index) {
           <button
@@ -52,7 +52,7 @@
             @if (image) {
               <img
                 [ngSrc]="image"
-                [alt]="product.name + ' · miniatura ' + (index + 1)"
+                [alt]="i18n.phrase(product.name) + ' · miniatura ' + (index + 1)"
                 width="58"
                 height="58"
               />
@@ -79,7 +79,7 @@
     <span class="product-detail-label"> {{ i18n.t('product.kicker') }} </span>
 
     <h1>
-      {{ product.name }}
+      {{ i18n.phrase(product.name) }}
     </h1>
 
     <p class="product-detail-description">
@@ -139,7 +139,9 @@
           <button
             type="button"
             (click)="decreaseQuantity()"
-            [attr.aria-label]="i18n.phrase('Restar una unidad de {name}', { name: product.name })"
+            [attr.aria-label]="
+              i18n.phrase('Restar una unidad de {name}', { name: i18n.phrase(product.name) })
+            "
           >
             −
           </button>
@@ -151,7 +153,9 @@
           <button
             type="button"
             (click)="increaseQuantity()"
-            [attr.aria-label]="i18n.phrase('Añadir una unidad de {name}', { name: product.name })"
+            [attr.aria-label]="
+              i18n.phrase('Añadir una unidad de {name}', { name: i18n.phrase(product.name) })
+            "
           >
             +
           </button>
@@ -166,7 +170,7 @@
               quantity === 1
                 ? 'Añadir {count} unidad de {name} a la cesta'
                 : 'Añadir {count} unidades de {name} a la cesta',
-              { count: quantity, name: product.name }
+              { count: quantity, name: i18n.phrase(product.name) }
             )
           "
         >
@@ -177,7 +181,7 @@
           type="button"
           class="product-detail-button product-detail-alert-button"
           (click)="stockAlertService.openAlertModal(product)"
-          [attr.aria-label]="i18n.t('stock_alert.btn_notify') + ' ' + product.name"
+          [attr.aria-label]="i18n.t('stock_alert.btn_notify') + ' ' + i18n.phrase(product.name)"
         >
           🔔 {{ i18n.t('stock_alert.btn_notify') }}
         </button>
@@ -209,7 +213,9 @@
 
     <div class="product-cart-feedback-region" role="status" aria-live="polite">
       @if (addedToCartMessage) {
-        <p class="product-cart-feedback">{{ product.name }}: {{ addedToCartMessage }}</p>
+        <p class="product-cart-feedback">
+          {{ i18n.phrase(product.name) }}: {{ addedToCartMessage }}
+        </p>
       }
     </div>
   </div>

@@ -29,13 +29,18 @@
         <!-- Resumen del producto agotado -->
         <div class="product-summary-card">
           @if (prod.image) {
-            <img [src]="prod.image" [alt]="prod.name" class="prod-thumb" loading="lazy" />
+            <img
+              [src]="prod.image"
+              [alt]="i18n.phrase(prod.name)"
+              class="prod-thumb"
+              loading="lazy"
+            />
           } @else {
             <div class="prod-thumb-placeholder" aria-hidden="true">📦</div>
           }
           <div class="prod-info">
             <span class="prod-category">{{ i18n.translateCategory(prod.category) }}</span>
-            <strong class="prod-name">{{ prod.name }}</strong>
+            <strong class="prod-name">{{ i18n.phrase(prod.name) }}</strong>
             <span class="prod-badge-out">⚠️ {{ i18n.t('stock_alert.badge_out_of_stock') }}</span>
           </div>
         </div>

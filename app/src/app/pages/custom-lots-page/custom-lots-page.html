@@ -213,7 +213,7 @@
             >
               <div class="prod-thumb">
                 @if (prod.image) {
-                  <img [src]="prod.image" [alt]="prod.name" loading="lazy" />
+                  <img [src]="prod.image" [alt]="i18n.phrase(prod.name)" loading="lazy" />
                 } @else {
                   <span class="no-img-icon">🛍️</span>
                 }
@@ -224,7 +224,7 @@
 
               <div class="prod-details">
                 <span class="prod-category">{{ i18n.translateCategory(prod.category) }}</span>
-                <h3 class="prod-name">{{ prod.name }}</h3>
+                <h3 class="prod-name">{{ i18n.phrase(prod.name) }}</h3>
                 <span class="prod-price">{{ formatCurrency(prod.price) }}</span>
               </div>
 
@@ -234,7 +234,7 @@
                   class="btn-qty btn-minus"
                   [disabled]="getItemQuantity(prod) === 0"
                   (click)="removeProduct(prod)"
-                  [attr.aria-label]="i18n.phrase('Quitar una unidad de ') + prod.name"
+                  [attr.aria-label]="i18n.phrase('Quitar una unidad de ') + i18n.phrase(prod.name)"
                 >
                   −
                 </button>
@@ -245,7 +245,7 @@
                   type="button"
                   class="btn-qty btn-plus"
                   (click)="addProduct(prod)"
-                  [attr.aria-label]="i18n.phrase('Añadir una unidad de ') + prod.name"
+                  [attr.aria-label]="i18n.phrase('Añadir una unidad de ') + i18n.phrase(prod.name)"
                 >
                   +
                 </button>
@@ -346,7 +346,7 @@
               <ul class="review-items-list">
                 @for (it of selectedLotItemsList(); track it.product.name) {
                   <li>
-                    <span>{{ it.quantity }}x {{ it.product.name }}</span>
+                    <span>{{ it.quantity }}x {{ i18n.phrase(it.product.name) }}</span>
                     <strong>{{ formatCurrency(it.product.price * it.quantity) }}</strong>
                   </li>
                 }

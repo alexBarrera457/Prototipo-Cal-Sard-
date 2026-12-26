@@ -301,7 +301,9 @@ export class AccountPage implements OnInit {
 
   addFavoriteToCart(product: StoreProduct): void {
     this.cartService.addToCart(product.name, product.price, 1, product.number, product.image);
-    this.showToast(this.i18n.phrase('{name} añadido a la cesta', { name: product.name }));
+    this.showToast(
+      this.i18n.phrase('{name} añadido a la cesta', { name: this.i18n.phrase(product.name) }),
+    );
   }
 
   async addAllFavoritesToCart(): Promise<void> {

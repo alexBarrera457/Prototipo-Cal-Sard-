@@ -228,7 +228,7 @@ export class Store implements AfterViewInit, OnDestroy {
       this.addedProductMessage = this.i18n.phrase(
         '⚠️ Atención: {name} contiene {allergens} (alérgeno registrado). Añadido a la cesta ({quantity}).',
         {
-          name: product.name,
+          name: this.i18n.phrase(product.name),
           allergens: this.i18n.localize(conflicts).join(', '),
           quantity,
         },
@@ -236,7 +236,7 @@ export class Store implements AfterViewInit, OnDestroy {
     } else {
       this.addedProductMessage = this.i18n.phrase(
         '{name} añadido a la cesta. Cantidad: {quantity}.',
-        { name: product.name, quantity },
+        { name: this.i18n.phrase(product.name), quantity },
       );
     }
   }
