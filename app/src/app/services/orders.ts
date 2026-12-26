@@ -54,7 +54,11 @@ export interface OrdersRepository {
   saveOrder(order: Order): Promise<Order>;
   getOrder(referenceOrId: string): Promise<Order | null>;
   getAllOrders?(): Promise<Order[]>;
-  updateOrderStatus?(referenceOrId: string, status: OrderStatus): Promise<Order | null>;
+  updateOrderStatus?(
+    referenceOrId: string,
+    status: OrderStatus,
+    paymentStatus?: PaymentStatus,
+  ): Promise<Order | null>;
   updateOrder?(order: Order): Promise<Order | null>;
 }
 
@@ -270,7 +274,11 @@ export class InMemoryOrdersRepository implements OrdersRepository {
     return [...this.orders];
   }
 
-  async updateOrderStatus(referenceOrId: string, status: OrderStatus): Promise<Order | null> {
+  async updateOrderStatus(
+    referenceOrId: string,
+    status: OrderStatus,
+    paymentStatus?: PaymentStatus,
+  ): Promise<Order | null> {
     const orderIndex = this.orders.findIndex(
       (o) => o.reference === referenceOrId || o.id === referenceOrId,
     );
@@ -280,6 +288,7 @@ export class InMemoryOrdersRepository implements OrdersRepository {
     this.orders[orderIndex] = {
       ...this.orders[orderIndex],
       status,
+      ...(paymentStatus ? { paymentStatus } : {}),
     };
     return { ...this.orders[orderIndex] };
   }
@@ -327,9 +336,14 @@ export class LocalStorageOrdersRepository implements OrdersRepository {
     return [...added, ...initial];
   }
 
-  async updateOrderStatus(referenceOrId: string, status: OrderStatus): Promise<Order | null> {
+  async updateOrderStatus(
+    referenceOrId: string,
+    status: OrderStatus,
+    paymentStatus?: PaymentStatus,
+  ): Promise<Order | null> {
     const order = this.find(referenceOrId);
-    return order ? this.updateOrder({ ...order, status }) : null;
+    if (!order) return null;
+    return this.updateOrder({ ...order, status, ...(paymentStatus ? { paymentStatus } : {}) });
   }
 
   async updateOrder(order: Order): Promise<Order | null> {
@@ -389,6 +403,24 @@ export class LocalStorageOrdersRepository implements OrdersRepository {
   }
 }
 
+const ORDER_COLUMNS = `
+  id,
+  customer_name,
+  customer_email,
+  customer_phone,
+  shipping_address,
+  status,
+  total,
+  notes,
+  created_at,
+  order_items (
+    product_name,
+    unit_price,
+    quantity,
+    real_weight_grams
+  )
+`;
+
 /**
  * Adaptador de persistencia relacional en Supabase contra las tablas `orders` y `order_items`.
  * Incorpora fallback transparente a memoria en caso de desconexión o fallo de red.
@@ -408,7 +440,10 @@ export class SupabaseOrdersRepository implements OrdersRepository {
     this.fallbackRepo = fallbackRepo ?? new InMemoryOrdersRepository();
   }
 
-  /** Al actualizar se reescribe entero: un campo que falte aquí se borra del pedido guardado. */
+  /**
+   * Datos del pedido sin columna propia. Al actualizar se reescribe entero: un campo que falte
+   * aquí o en `toOrder` se borra del pedido guardado.
+   */
   private toShippingAddress(order: Order): Record<string, unknown> {
     return {
       reference: order.reference,
@@ -423,10 +458,77 @@ export class SupabaseOrdersRepository implements OrdersRepository {
       address: order.customer.address ?? null,
       postalCode: order.customer.postalCode ?? null,
       city: order.customer.city ?? null,
+      taxId: order.customer.taxId || null,
+      companyName: order.customer.companyName || null,
       estimatedDate: order.estimatedDate,
       scheduledDate: order.scheduledDate,
       scheduledTimeSlot: order.scheduledTimeSlot,
       paymentMethod: order.paymentMethod,
+      paymentMethodType: order.paymentMethodType,
+      paymentStatus: order.paymentStatus,
+      paymentTransactionId: order.paymentTransactionId,
+      // `order_items` no conserva ni el orden de las líneas ni su precio antes de pesarlas
+      lines: order.items.map((item) => ({
+        name: item.name,
+        // Si ya estaba pesado y no consta el original, se omite para poder deducirlo del peso
+        unitPrice: item.originalUnitPrice ?? (item.realWeightGrams ? undefined : item.price),
+      })),
+    };
+  }
+
+  /** Reconstruye el pedido a partir de su fila y sus líneas. */
+  private toOrder(row: any): Order {
+    const shipping: Record<string, any> = row.shipping_address ?? {};
+    const lines: { name: string; unitPrice?: number }[] = shipping['lines'] ?? [];
+    const position = (item: CartItem) => lines.findIndex((line) => line.name === item.name);
+    const items = (row.order_items ?? [])
+      .map((it: any): CartItem => ({
+        name: it.product_name,
+        price: Number(it.unit_price),
+        quantity: Number(it.quantity),
+        ...(it.real_weight_grams != null
+          ? {
+              realWeightGrams: Number(it.real_weight_grams),
+              isCutToOrder: true,
+              originalUnitPrice: lines.find((line) => line.name === it.product_name)?.unitPrice,
+            }
+          : {}),
+      }))
+      .sort((a: CartItem, b: CartItem) => position(a) - position(b));
+
+    return {
+      id: row.id,
+      reference: shipping['reference'] ?? `CS-${row.id.substring(0, 4)}`,
+      customer: {
+        name: row.customer_name,
+        email: row.customer_email,
+        phone: row.customer_phone ?? undefined,
+        address: shipping['address'] ?? undefined,
+        postalCode: shipping['postalCode'] ?? undefined,
+        city: shipping['city'] ?? undefined,
+        taxId: shipping['taxId'] ?? undefined,
+        companyName: shipping['companyName'] ?? undefined,
+      },
+      items,
+      subtotal: shipping['subtotal'],
+      shippingCost: shipping['shippingCost'],
+      discount: shipping['discount'],
+      couponCode: shipping['couponCode'],
+      giftCardDiscount: shipping['giftCardDiscount'],
+      giftCardCode: shipping['giftCardCode'],
+      total: Number(row.total),
+      fulfillment: shipping['fulfillment'] ?? 'pickup',
+      shippingZoneLabel: shipping['shippingZoneLabel'],
+      estimatedDate: shipping['estimatedDate'],
+      scheduledDate: shipping['scheduledDate'],
+      scheduledTimeSlot: shipping['scheduledTimeSlot'],
+      paymentMethod: shipping['paymentMethod'],
+      paymentMethodType: shipping['paymentMethodType'],
+      paymentStatus: shipping['paymentStatus'],
+      paymentTransactionId: shipping['paymentTransactionId'],
+      notes: this.toCustomerNotes(row.notes, shipping['reference']),
+      status: row.status,
+      createdAt: row.created_at,
     };
   }
 
@@ -522,23 +624,7 @@ export class SupabaseOrdersRepository implements OrdersRepository {
         referenceOrId,
       );
 
-      let query = this.supabase.from('orders').select(`
-          id,
-          customer_name,
-          customer_email,
-          customer_phone,
-          shipping_address,
-          status,
-          total,
-          notes,
-          created_at,
-          order_items (
-            product_name,
-            unit_price,
-            quantity,
-            real_weight_grams
-          )
-        `);
+      let query = this.supabase.from('orders').select(ORDER_COLUMNS);
 
       if (isUuid) {
         query = query.eq('id', referenceOrId);
@@ -551,44 +637,7 @@ export class SupabaseOrdersRepository implements OrdersRepository {
         return this.fallbackRepo.getOrder(referenceOrId);
       }
 
-      const shipping = (data.shipping_address as Record<string, unknown>) || {};
-      const items: CartItem[] = Array.isArray(data.order_items)
-        ? data.order_items.map((it: any) => ({
-            name: it.product_name,
-            price: Number(it.unit_price),
-            quantity: Number(it.quantity),
-            ...(it.real_weight_grams != null
-              ? { realWeightGrams: Number(it.real_weight_grams), isCutToOrder: true }
-              : {}),
-          }))
-        : [];
-
-      return {
-        id: data.id,
-        reference: (shipping['reference'] as string) ?? referenceOrId,
-        customer: {
-          name: data.customer_name,
-          email: data.customer_email,
-          phone: data.customer_phone ?? undefined,
-          address: (shipping['address'] as string) ?? undefined,
-          postalCode: (shipping['postalCode'] as string) ?? undefined,
-          city: (shipping['city'] as string) ?? undefined,
-        },
-        items,
-        subtotal: typeof shipping['subtotal'] === 'number' ? shipping['subtotal'] : undefined,
-        shippingCost:
-          typeof shipping['shippingCost'] === 'number' ? shipping['shippingCost'] : undefined,
-        total: Number(data.total),
-        fulfillment: (shipping['fulfillment'] as FulfillmentMethod) ?? 'pickup',
-        shippingZoneLabel: (shipping['shippingZoneLabel'] as string) ?? undefined,
-        estimatedDate: (shipping['estimatedDate'] as string) ?? undefined,
-        scheduledDate: (shipping['scheduledDate'] as string) ?? undefined,
-        scheduledTimeSlot: (shipping['scheduledTimeSlot'] as string) ?? undefined,
-        notes: this.toCustomerNotes(data.notes, shipping['reference']),
-        paymentMethod: (shipping['paymentMethod'] as string) ?? undefined,
-        status: data.status,
-        createdAt: data.created_at,
-      };
+      return this.toOrder(data);
     } catch {
       return this.fallbackRepo.getOrder(referenceOrId);
     }
@@ -602,79 +651,27 @@ export class SupabaseOrdersRepository implements OrdersRepository {
     try {
       const { data, error } = await this.supabase
         .from('orders')
-        .select(
-          `
-          id,
-          customer_name,
-          customer_email,
-          customer_phone,
-          shipping_address,
-          status,
-          total,
-          notes,
-          created_at,
-          order_items (
-            product_name,
-            unit_price,
-            quantity,
-            real_weight_grams
-          )
-        `,
-        )
+        .select(ORDER_COLUMNS)
         .order('created_at', { ascending: false });
 
       if (error || !data) {
         return this.fallbackRepo.getAllOrders ? this.fallbackRepo.getAllOrders() : [];
       }
 
-      return data.map((d: any) => {
-        const shipping = d.shipping_address || {};
-        const items = Array.isArray(d.order_items)
-          ? d.order_items.map((it: any) => ({
-              name: it.product_name,
-              price: Number(it.unit_price),
-              quantity: Number(it.quantity),
-              ...(it.real_weight_grams != null
-                ? { realWeightGrams: Number(it.real_weight_grams), isCutToOrder: true }
-                : {}),
-            }))
-          : [];
-
-        return {
-          id: d.id,
-          reference: shipping.reference ?? `CS-${d.id.substring(0, 4)}`,
-          customer: {
-            name: d.customer_name,
-            email: d.customer_email,
-            phone: d.customer_phone,
-            address: shipping.address,
-            postalCode: shipping.postalCode,
-            city: shipping.city,
-          },
-          items,
-          subtotal: shipping.subtotal,
-          shippingCost: shipping.shippingCost,
-          total: Number(d.total),
-          fulfillment: shipping.fulfillment ?? 'pickup',
-          shippingZoneLabel: shipping.shippingZoneLabel,
-          estimatedDate: shipping.estimatedDate,
-          scheduledDate: shipping.scheduledDate,
-          scheduledTimeSlot: shipping.scheduledTimeSlot,
-          notes: this.toCustomerNotes(d.notes, shipping.reference),
-          paymentMethod: shipping.paymentMethod,
-          status: d.status,
-          createdAt: d.created_at,
-        };
-      });
+      return data.map((row: any) => this.toOrder(row));
     } catch {
       return this.fallbackRepo.getAllOrders ? this.fallbackRepo.getAllOrders() : [];
     }
   }
 
-  async updateOrderStatus(referenceOrId: string, status: OrderStatus): Promise<Order | null> {
+  async updateOrderStatus(
+    referenceOrId: string,
+    status: OrderStatus,
+    paymentStatus?: PaymentStatus,
+  ): Promise<Order | null> {
     if (!this.supabase) {
       return this.fallbackRepo.updateOrderStatus
-        ? this.fallbackRepo.updateOrderStatus(referenceOrId, status)
+        ? this.fallbackRepo.updateOrderStatus(referenceOrId, status, paymentStatus)
         : null;
     }
 
@@ -683,25 +680,36 @@ export class SupabaseOrdersRepository implements OrdersRepository {
         referenceOrId,
       );
 
-      let query = this.supabase.from('orders').update({ status });
-      if (isUuid) {
-        query = query.eq('id', referenceOrId);
-      } else {
-        query = query.filter('shipping_address->>reference', 'eq', referenceOrId);
+      const byReference = (query: any) =>
+        isUuid
+          ? query.eq('id', referenceOrId)
+          : query.filter('shipping_address->>reference', 'eq', referenceOrId);
+
+      const updates: Record<string, unknown> = { status };
+      if (paymentStatus) {
+        const { data: current } = await byReference(
+          this.supabase.from('orders').select('shipping_address'),
+        ).single();
+        // Sin los datos actuales no se toca el campo: reescribirlo borraría el resto
+        if (current?.shipping_address) {
+          updates['shipping_address'] = { ...current.shipping_address, paymentStatus };
+        }
       }
 
-      const { data, error } = await query.select().single();
+      const { data, error } = await byReference(this.supabase.from('orders').update(updates))
+        .select()
+        .single();
       if (error || !data) {
         return this.fallbackRepo.updateOrderStatus
-          ? this.fallbackRepo.updateOrderStatus(referenceOrId, status)
+          ? this.fallbackRepo.updateOrderStatus(referenceOrId, status, paymentStatus)
           : null;
       }
 
-      await this.fallbackRepo.updateOrderStatus?.(referenceOrId, status);
+      await this.fallbackRepo.updateOrderStatus?.(referenceOrId, status, paymentStatus);
       return this.getOrder(referenceOrId);
     } catch {
       return this.fallbackRepo.updateOrderStatus
-        ? this.fallbackRepo.updateOrderStatus(referenceOrId, status)
+        ? this.fallbackRepo.updateOrderStatus(referenceOrId, status, paymentStatus)
         : null;
     }
   }
@@ -830,12 +838,16 @@ export class OrdersService {
 
   /**
    * Actualiza el estado operativo de un encargo y refresca el signal allOrders.
+   * Confirmar un presupuesto o entregar el pedido da por cobrado un pago pendiente.
    */
   async updateOrderStatus(referenceOrId: string, status: OrderStatus): Promise<Order | null> {
     const previousOrder = await this.repository.getOrder(referenceOrId);
     const previousStatus = previousOrder?.status;
 
-    const updated = (await this.repository.updateOrderStatus?.(referenceOrId, status)) ?? null;
+    const paymentStatus = this.isPaymentCollected(previousOrder, status) ? 'confirmed' : undefined;
+
+    const updated =
+      (await this.repository.updateOrderStatus?.(referenceOrId, status, paymentStatus)) ?? null;
     if (updated) {
       this.allOrders.update((orders) =>
         orders.map((o) => (isSameOrder(o, updated) ? { ...updated } : o)),
@@ -851,6 +863,17 @@ export class OrdersService {
       }
     }
     return updated;
+  }
+
+  private isPaymentCollected(order: Order | null, nextStatus: OrderStatus): boolean {
+    const awaitingPayment =
+      order?.paymentStatus === 'pending' || order?.paymentStatus === 'requires_action';
+    if (!awaitingPayment) return false;
+
+    const isDelivered = nextStatus === 'entregado';
+    const isCancelled = nextStatus === 'cancelado' || nextStatus === 'cancelled';
+    const wasQuote = order.status === 'proforma' || order.status === 'presupuesto';
+    return isDelivered || (wasQuote && !isCancelled);
   }
 
   /**
@@ -926,7 +949,12 @@ export class OrdersService {
       if (idx !== itemIndex) return { ...it };
 
       const estWeight = it.estimatedWeightGrams || this.inferEstimatedWeight(it.name);
-      const baseUnitPrice = (it as any).originalUnitPrice ?? it.price;
+      // Los pedidos pesados antes de guardar el precio original lo deducen del peso anotado
+      const baseUnitPrice =
+        it.originalUnitPrice ??
+        (it.realWeightGrams
+          ? Math.round(it.price * (estWeight / it.realWeightGrams) * 100) / 100
+          : it.price);
       const safeRealWeight = Math.max(1, realWeightGrams);
 
       // Recalcular precio de la línea proporcional al gramaje real medido en báscula
@@ -948,7 +976,7 @@ export class OrdersService {
     const subtotal =
       Math.round(items.reduce((sum, it) => sum + it.price * it.quantity, 0) * 100) / 100;
     const shipping = existing.shippingCost || 0;
-    const discount = existing.discount || 0;
+    const discount = (existing.discount || 0) + (existing.giftCardDiscount || 0);
     const total = Math.max(0, Math.round((subtotal - discount + shipping) * 100) / 100);
 
     const updatedOrder: Order = {

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_INITIAL_ORDERS,
   InMemoryOrdersRepository,
+  LocalStorageOrdersRepository,
   ORDERS_REPOSITORY,
   OrdersRepository,
   OrdersService,
@@ -111,7 +112,11 @@ function createMockSupabaseClient() {
                   const item = orderItemsDb.find(
                     (it) => it.order_id === orderId && it.product_name === productName,
                   );
-                  if (item) Object.assign(item, updates);
+                  if (item) {
+                    // Postgres devuelve al final las filas recién actualizadas
+                    orderItemsDb.splice(orderItemsDb.indexOf(item), 1);
+                    orderItemsDb.push(Object.assign(item, updates));
+                  }
                 }
                 return chain;
               },
@@ -445,6 +450,83 @@ describe('SupabaseOrdersRepository', () => {
     });
   });
 
+  describe('billing data, payment and discounts', () => {
+    const paidOrder: Order = {
+      reference: 'CS-2026-1226',
+      customer: {
+        name: 'Laia Vidal',
+        email: 'laia@empresa.cat',
+        taxId: 'B12345678',
+        companyName: 'Empresa Vidal SL',
+      },
+      items: [
+        { name: 'Pernil ibèric 200g', price: 20, quantity: 1 },
+        { name: 'Cava', price: 30, quantity: 1 },
+      ],
+      subtotal: 50,
+      shippingCost: 5,
+      discount: 10,
+      couponCode: 'BENVINGUTS10',
+      giftCardDiscount: 15,
+      giftCardCode: 'REGAL-CS-TEST',
+      total: 30,
+      fulfillment: 'delivery',
+      status: 'en_preparacion',
+      paymentMethodType: 'card',
+      paymentStatus: 'confirmed',
+      paymentTransactionId: 'tx_123',
+    };
+    const { reference: _reference, items: _items, status: _status, ...stored } = paidOrder;
+
+    async function reopen() {
+      const client = createMockSupabaseClient();
+      await new SupabaseOrdersRepository(client).saveOrder(paidOrder);
+      // Otro navegador, sin nada en memoria
+      return { client, repo: new SupabaseOrdersRepository(client) };
+    }
+
+    it('are stored in Supabase and read back in both the order and the list', async () => {
+      const { repo } = await reopen();
+      expect(await repo.getOrder('CS-2026-1226')).toMatchObject(stored);
+      expect((await repo.getAllOrders())[0]).toMatchObject(stored);
+    });
+
+    it('survive changing the status', async () => {
+      const { repo } = await reopen();
+      const updated = await repo.updateOrderStatus('CS-2026-1226', 'enviado');
+      expect(updated).toMatchObject({ ...stored, status: 'enviado' });
+    });
+
+    it('survive weighing, which keeps the coupon and the gift card in the total', async () => {
+      const { client } = await reopen();
+      const service = new OrdersService(undefined, client);
+      await service.updateOrderWeighing('CS-2026-1226', 0, 220);
+
+      // 22 + 30 de productos, 5 de envío, menos 10 de cupón y 15 de tarjeta regalo
+      const expected = { ...stored, subtotal: 52, total: 32 };
+      const reread = new SupabaseOrdersRepository(client);
+      expect(await reread.getOrder('CS-2026-1226')).toMatchObject(expected);
+      expect(client.ordersDb[0].total).toBe(32);
+    });
+
+    it('are left empty when the customer did not fill them in', async () => {
+      const client = createMockSupabaseClient();
+      const repo = new SupabaseOrdersRepository(client);
+      await repo.saveOrder({
+        reference: 'CS-2026-1227',
+        customer: { name: 'Pau', email: 'pau@test.cat', taxId: '', companyName: '' },
+        items: [],
+        total: 10,
+        status: 'recibido',
+      });
+      const order = await repo.getOrder('CS-2026-1227');
+      expect(order?.customer.taxId).toBeUndefined();
+      expect(order?.customer.companyName).toBeUndefined();
+      expect(order?.paymentStatus).toBeUndefined();
+      expect(order?.discount).toBeUndefined();
+    });
+  });
+
   it('falls back to memory repository gracefully when Supabase client is null', async () => {
     const fallbackRepo = new InMemoryOrdersRepository();
     const repo = new SupabaseOrdersRepository(null, fallbackRepo);
@@ -611,6 +693,78 @@ describe('SupabaseOrdersRepository', () => {
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 
+  describe('marking the payment as collected', () => {
+    const order: Order = {
+      reference: 'CS-2026-1228',
+      customer: { name: 'Laia', email: 'laia@test.cat', taxId: 'B12345678' },
+      items: [{ name: 'Cava', price: 30, quantity: 1 }],
+      subtotal: 30,
+      discount: 5,
+      total: 25,
+      fulfillment: 'pickup',
+      status: 'listo_recogida',
+      paymentStatus: 'pending',
+    };
+
+    const repositories: [string, () => OrdersRepository][] = [
+      ['Supabase', () => new SupabaseOrdersRepository(createMockSupabaseClient())],
+      ['this browser', () => new LocalStorageOrdersRepository()],
+      ['memory', () => new InMemoryOrdersRepository()],
+    ];
+
+    afterEach(() => localStorage.removeItem('cal-sarda-orders'));
+
+    describe.each(repositories)('in %s', (_name, createRepository) => {
+      async function changeStatus(initial: Partial<Order>, status: Order['status']) {
+        const repo = createRepository();
+        await repo.saveOrder({ ...order, ...initial });
+        const service = new OrdersService(repo);
+        await service.loadAllOrders();
+        await service.updateOrderStatus(order.reference!, status);
+        const stored = await repo.getOrder(order.reference!);
+        expect(service.allOrders()[0].paymentStatus).toBe(stored?.paymentStatus);
+        return stored;
+      }
+
+      it('happens when the order is delivered, keeping everything else', async () => {
+        expect(await changeStatus({}, 'entregado')).toMatchObject({
+          ...order,
+          status: 'entregado',
+          paymentStatus: 'confirmed',
+        });
+      });
+
+      it('happens when a quote is confirmed', async () => {
+        const stored = await changeStatus({ status: 'proforma' }, 'recibido');
+        expect(stored).toMatchObject({ status: 'recibido', paymentStatus: 'confirmed' });
+      });
+
+      it('does not happen when a quote is cancelled', async () => {
+        const cancelled = await changeStatus({ status: 'proforma' }, 'cancelado');
+        expect(cancelled?.paymentStatus).toBe('pending');
+      });
+
+      it('does not happen in the steps before delivery', async () => {
+        const ready = await changeStatus({ status: 'en_preparacion' }, 'listo_recogida');
+        expect(ready?.paymentStatus).toBe('pending');
+      });
+
+      it('leaves a failed payment as it is', async () => {
+        const failed = await changeStatus({ paymentStatus: 'failed' }, 'entregado');
+        expect(failed?.paymentStatus).toBe('failed');
+      });
+    });
+
+    it('does not invent a payment for older orders that never stored one', async () => {
+      const repo = new InMemoryOrdersRepository([{ ...order, paymentStatus: undefined }]);
+      const updated = await new OrdersService(repo).updateOrderStatus(
+        order.reference!,
+        'entregado',
+      );
+      expect(updated?.paymentStatus).toBeUndefined();
+    });
+  });
+
   describe('Cut-to-order weighing in obrador (#54)', () => {
     it('correctly identifies cut-to-order products and infers estimated weights', () => {
       const service = new OrdersService(new InMemoryOrdersRepository());
@@ -674,6 +828,88 @@ describe('SupabaseOrdersRepository', () => {
       const fetched = await memoryRepo.getOrder('CS-2026-WEIGH-01');
       expect(fetched?.items[0].realWeightGrams).toBe(220);
       expect(fetched?.total).toBe(35.0);
+    });
+
+    describe('correcting a weight already saved in Supabase', () => {
+      const reference = 'CS-2026-WEIGH-03';
+      async function placeOrder() {
+        const client = createMockSupabaseClient();
+        await new SupabaseOrdersRepository(client).saveOrder({
+          reference,
+          customer: { name: 'Ona', email: 'ona@test.cat' },
+          items: [
+            { name: 'Pernil 200g', price: 19.99, quantity: 1 },
+            { name: 'Fuet 150g', price: 6, quantity: 1 },
+            { name: 'Cava', price: 10, quantity: 1 },
+          ],
+          subtotal: 35.99,
+          total: 35.99,
+          status: 'en_preparacion',
+        });
+        // Cada pesaje se hace desde una sesión nueva del panel
+        const weigh = (index: number, grams: number) =>
+          new OrdersService(undefined, client).updateOrderWeighing(reference, index, grams);
+        const names = async () =>
+          (await new SupabaseOrdersRepository(client).getOrder(reference))?.items.map(
+            (item) => item.name,
+          );
+        return { client, weigh, names };
+      }
+
+      it('starts again from the original price, however many times it is corrected', async () => {
+        const { weigh } = await placeOrder();
+        await weigh(0, 3);
+        await weigh(0, 220);
+        const order = await weigh(0, 200);
+        expect(order?.items[0]).toMatchObject({ price: 19.99, realWeightGrams: 200 });
+        expect(order?.total).toBe(35.99);
+      });
+
+      it('keeps the lines in order, so the corrected product is the chosen one', async () => {
+        const { client, weigh, names } = await placeOrder();
+        await weigh(1, 300);
+        // Una sola línea reescrita queda la última en la tabla
+        client.orderItemsDb.push(client.orderItemsDb.shift());
+        expect(await names()).toEqual(['Pernil 200g', 'Fuet 150g', 'Cava']);
+
+        const order = await weigh(1, 150);
+        expect(order?.items.map((item) => item.price)).toEqual([19.99, 6, 10]);
+      });
+
+      it('recovers the price of orders weighed before the original price was stored', async () => {
+        const { client, weigh } = await placeOrder();
+        delete client.ordersDb[0].shipping_address.lines;
+        Object.assign(client.orderItemsDb[0], { unit_price: 21.99, real_weight_grams: 220 });
+
+        expect((await weigh(0, 200))?.items[0].price).toBe(19.99);
+        expect((await weigh(0, 400))?.items[0].price).toBe(39.98);
+      });
+
+      it('also recovers it after weighing another product of the same order', async () => {
+        const { client, weigh } = await placeOrder();
+        delete client.ordersDb[0].shipping_address.lines;
+        Object.assign(client.orderItemsDb[0], { unit_price: 21.99, real_weight_grams: 220 });
+
+        await weigh(1, 300);
+        const order = await weigh(0, 200);
+        expect(order?.items.map((item) => item.price)).toEqual([19.99, 12, 10]);
+      });
+    });
+
+    it('never lowers the total below zero when the gift card covers the weighed order', async () => {
+      const repo = new InMemoryOrdersRepository();
+      const service = new OrdersService(repo);
+      await repo.saveOrder({
+        reference: 'CS-2026-WEIGH-02',
+        customer: { name: 'Ada', email: 'ada@test.cat' },
+        items: [{ name: 'Fuet 200g', price: 20, quantity: 1 }],
+        subtotal: 20,
+        giftCardDiscount: 20,
+        total: 0,
+        status: 'en_preparacion',
+      });
+
+      expect((await service.updateOrderWeighing('CS-2026-WEIGH-02', 0, 180))?.total).toBe(0);
     });
 
     it('persists weighing adjustment to Supabase orders and order_items tables via SupabaseOrdersRepository', async () => {

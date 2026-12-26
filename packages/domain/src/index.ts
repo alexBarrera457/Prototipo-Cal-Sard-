@@ -47,6 +47,8 @@ export interface CartItem {
   isCutToOrder?: boolean;
   estimatedWeightGrams?: number;
   realWeightGrams?: number;
+  /** Precio por unidad antes de ajustarlo al peso real. */
+  originalUnitPrice?: number;
   pricePerKg?: number;
   customLot?: CustomLotDefinition;
 }
