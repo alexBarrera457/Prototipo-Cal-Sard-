@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, beforeEach, it, expect } from 'vitest';
 import { AdminOrders } from './admin-orders';
@@ -13,6 +13,7 @@ import { I18nService } from '../../../services/i18n';
 
 describe('AdminOrders', () => {
   let component: AdminOrders;
+  let fixture: ComponentFixture<AdminOrders>;
   let ordersService: OrdersService;
   let inMemoryRepo: InMemoryOrdersRepository;
 
@@ -30,7 +31,7 @@ describe('AdminOrders', () => {
     }).compileComponents();
 
     ordersService = TestBed.inject(OrdersService);
-    const fixture = TestBed.createComponent(AdminOrders);
+    fixture = TestBed.createComponent(AdminOrders);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -229,6 +230,71 @@ describe('AdminOrders', () => {
     });
     expect(cartRecord.reminderSent).toBe(true);
     expect(component.toastMessage()).toBeTruthy();
+  });
+
+  describe('payment, billing data and discounts in the order detail', () => {
+    const baseOrder: Order = {
+      reference: 'CS-2026-1300',
+      customer: { name: 'Laia Vidal', email: 'laia@empresa.cat' },
+      items: [{ name: 'Cava', price: 50, quantity: 1 }],
+      subtotal: 50,
+      total: 50,
+      fulfillment: 'pickup',
+      status: 'recibido',
+    };
+
+    function openDetail(order: Partial<Order>): HTMLElement {
+      TestBed.inject(I18nService).setLanguage('es');
+      component.openOrderDetail({ ...baseOrder, ...order });
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('.order-modal');
+    }
+    const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+    it('shows the company, the tax id, the payment and each discount', () => {
+      const modal = openDetail({
+        customer: { ...baseOrder.customer, companyName: 'Empresa Vidal SL', taxId: 'B12345678' },
+        discount: 10,
+        couponCode: 'BENVINGUTS10',
+        giftCardDiscount: 15,
+        giftCardCode: 'REGAL-CS-TEST',
+        total: 25,
+        paymentMethod: 'Bizum',
+        paymentStatus: 'confirmed',
+        paymentTransactionId: 'tx_123',
+      });
+
+      const billing = text(modal.querySelector('.modal-billing'));
+      expect(billing).toContain('Empresa Vidal SL');
+      expect(billing).toContain('B12345678');
+
+      const payment = text(modal.querySelector('.modal-payment-card'));
+      expect(payment).toContain('Bizum');
+      expect(payment).toContain('Pagado');
+      expect(payment).toContain('tx_123');
+
+      const [coupon, giftCard] = Array.from(modal.querySelectorAll('.discount-row'), text);
+      expect(coupon).toContain('BENVINGUTS10');
+      expect(coupon).toMatch(/-10,00/);
+      expect(giftCard).toContain('REGAL-CS-TEST');
+      expect(giftCard).toMatch(/-15,00/);
+    });
+
+    it.each([
+      ['pending', 'Pendiente de cobro'],
+      ['requires_action', 'Pendiente de confirmar'],
+      ['failed', 'Pago fallido'],
+    ] as const)('labels a %s payment', (paymentStatus, label) => {
+      const modal = openDetail({ paymentStatus });
+      expect(text(modal.querySelector('.payment-badge'))).toBe(label);
+    });
+
+    it('hides what the order does not have', () => {
+      const modal = openDetail({ discount: 0, paymentMethod: 'Bizum' });
+      expect(modal.querySelector('.modal-billing')).toBeNull();
+      expect(modal.querySelector('.discount-row')).toBeNull();
+      expect(modal.querySelector('.payment-badge')).toBeNull();
+    });
   });
 
   describe('Pesaje real en obrador al corte (#54)', () => {

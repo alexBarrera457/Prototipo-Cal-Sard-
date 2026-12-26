@@ -515,6 +515,16 @@
                 📞 <a [href]="'tel:' + order.customer.phone">{{ order.customer.phone }}</a>
               </p>
             }
+            @if (order.customer.companyName || order.customer.taxId) {
+              <div class="modal-billing">
+                @if (order.customer.companyName) {
+                  <p>🏢 {{ order.customer.companyName }}</p>
+                }
+                @if (order.customer.taxId) {
+                  <p>🧾 {{ i18n.t('admin.tax_id') }}: {{ order.customer.taxId }}</p>
+                }
+              </div>
+            }
           </div>
 
           <div class="modal-card">
@@ -653,6 +663,24 @@
                   </td>
                 </tr>
               }
+              @if (order.discount) {
+                <tr class="discount-row">
+                  <td colspan="3" class="text-right">
+                    {{ i18n.t('admin.discount')
+                    }}{{ order.couponCode ? ' ' + order.couponCode : '' }}:
+                  </td>
+                  <td class="text-right">{{ formatCurrency(-order.discount) }}</td>
+                </tr>
+              }
+              @if (order.giftCardDiscount) {
+                <tr class="discount-row">
+                  <td colspan="3" class="text-right">
+                    {{ i18n.t('admin.gift_card')
+                    }}{{ order.giftCardCode ? ' ' + order.giftCardCode : '' }}:
+                  </td>
+                  <td class="text-right">{{ formatCurrency(-order.giftCardDiscount) }}</td>
+                </tr>
+              }
               <tr class="total-row">
                 <td colspan="3" class="text-right"><strong>TOTAL (IVA incluido):</strong></td>
                 <td class="text-right total-amount">
@@ -663,11 +691,23 @@
           </table>
         </div>
 
-        <!-- Método de Pago -->
-        @if (order.paymentMethod) {
+        <!-- Pago -->
+        @if (order.paymentMethod || order.paymentStatus) {
           <div class="modal-payment-card">
             <h4>💳 {{ i18n.t('admin.payment_method_label') }}</h4>
-            <p>{{ order.paymentMethod }}</p>
+            @if (order.paymentMethod) {
+              <p>{{ order.paymentMethod }}</p>
+            }
+            @if (order.paymentStatus; as paymentStatus) {
+              <span class="payment-badge" [ngClass]="paymentLabels[paymentStatus].badge">
+                {{ i18n.t(paymentLabels[paymentStatus].key) }}
+              </span>
+            }
+            @if (order.paymentTransactionId) {
+              <p class="modal-muted-text modal-transaction">
+                {{ i18n.t('admin.payment_transaction') }}: {{ order.paymentTransactionId }}
+              </p>
+            }
           </div>
         }
       </div>

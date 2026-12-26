@@ -252,7 +252,8 @@
   background: #ecfdf5;
   color: #065f46;
 }
-.status-badge {
+.status-badge,
+.payment-badge {
   display: inline-flex;
   align-items: center;
   padding: 0.25rem 0.65rem;
@@ -448,6 +449,23 @@
 .modal-card a {
   color: #9e3a24;
 }
+.modal-billing {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #dfd8cc;
+}
+.modal-billing p,
+.modal-transaction,
+.discount-row td {
+  overflow-wrap: anywhere;
+}
+.modal-payment-card .modal-transaction {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+}
+.modal-items-table tfoot .discount-row td {
+  color: #166534;
+}
 .modal-estimated {
   margin-top: 0.4rem !important;
   font-size: 0.82rem;
@@ -459,10 +477,14 @@
   font-style: italic;
   color: #713f12;
 }
+/* Sin esto, el cuerpo flexible del diálogo encoge la tabla y oculta productos y totales */
+.modal-body > * {
+  flex-shrink: 0;
+}
 .modal-items-card {
   border: 1px solid #dfd8cc;
   border-radius: 10px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 .modal-items-card h3 {
   background: #f8f5ee;

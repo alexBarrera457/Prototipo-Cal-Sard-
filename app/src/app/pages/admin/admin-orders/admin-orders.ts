@@ -6,6 +6,7 @@ import {
   OrdersService,
   type Order,
   type OrderStatus,
+  type PaymentStatus,
   type CartItem,
 } from '../../../services/orders';
 import { I18nService } from '../../../services/i18n';
@@ -27,6 +28,13 @@ export class AdminOrders {
   readonly i18n = inject(I18nService);
   readonly invoicingService = inject(InvoicingService);
   readonly abandonedCartService = inject(AbandonedCartService);
+
+  readonly paymentLabels = {
+    confirmed: { key: 'admin.payment_confirmed', badge: 'badge-ready' },
+    pending: { key: 'admin.payment_pending', badge: 'badge-in-prep' },
+    requires_action: { key: 'admin.payment_requires_action', badge: 'badge-in-prep' },
+    failed: { key: 'admin.payment_failed', badge: 'badge-cancelled' },
+  } as const satisfies Record<PaymentStatus, { key: string; badge: string }>;
 
   readonly statusFilter = signal<string>('todos');
   readonly fulfillmentFilter = signal<string>('todos');
