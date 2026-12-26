@@ -79,12 +79,14 @@
             <a
               [routerLink]="['/tienda-online/producto', product.slug || product.number]"
               class="featured-card-media"
-              [attr.aria-label]="i18n.phrase('Ver ficha de {name}', { name: product.name })"
+              [attr.aria-label]="
+                i18n.phrase('Ver ficha de {name}', { name: i18n.phrase(product.name) })
+              "
             >
               @if (product.image) {
                 <img
                   [src]="product.image"
-                  [alt]="product.name"
+                  [alt]="i18n.phrase(product.name)"
                   loading="lazy"
                   decoding="async"
                   class="featured-image"
@@ -105,11 +107,11 @@
               }}</span>
               <h3 class="featured-product-name">
                 <a [routerLink]="['/tienda-online/producto', product.slug || product.number]">
-                  {{ product.name }}
+                  {{ i18n.phrase(product.name) }}
                 </a>
               </h3>
               @if (product.shortDescription) {
-                <p class="featured-product-snippet">{{ product.shortDescription }}</p>
+                <p class="featured-product-snippet">{{ i18n.phrase(product.shortDescription) }}</p>
               }
 
               <div class="featured-card-footer">
@@ -125,7 +127,7 @@
                   class="btn-featured-add"
                   (click)="addToCart(product, $event)"
                   [attr.aria-label]="
-                    i18n.phrase('Añadir {name} a la cesta', { name: product.name })
+                    i18n.phrase('Añadir {name} a la cesta', { name: i18n.phrase(product.name) })
                   "
                 >
                   <span>🛒</span>

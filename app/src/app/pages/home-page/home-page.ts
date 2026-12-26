@@ -103,7 +103,9 @@ export class HomePage implements OnInit {
       event.stopPropagation();
     }
     this.cartService.addToCart(product.name, product.price, 1, product.number, product.image);
-    const addedText = this.i18n.phrase('¡{name} añadido a la cesta!', { name: product.name });
+    const addedText = this.i18n.phrase('¡{name} añadido a la cesta!', {
+      name: this.i18n.phrase(product.name),
+    });
     this.showToast(addedText);
   }
 

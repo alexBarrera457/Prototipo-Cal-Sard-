@@ -864,7 +864,7 @@
                       >
                       <div>
                         @for (it of product.customLot.items; track it.name) {
-                          <span>• {{ it.quantity }}x {{ it.name }} </span>
+                          <span>• {{ it.quantity }}x {{ i18n.phrase(it.name) }} </span>
                         }
                       </div>
                       @if (product.customLot.dedication) {

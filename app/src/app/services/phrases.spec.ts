@@ -13,6 +13,8 @@ import { B2bQuoteGeneratorComponent } from '../components/b2b-quote-generator/b2
 import { HistoryBookComponent } from '../components/history-book/history-book';
 import { BlogPage } from '../pages/blog-page/blog-page';
 import { BrandPage } from '../pages/brand-page/brand-page';
+import { storeProducts } from './products-catalog';
+import { ProductsService } from './products';
 import { GiftCardsService } from './gift-cards';
 import { I18nService } from './i18n';
 import { LocalizedTitleStrategy } from './localized-title.strategy';
@@ -105,7 +107,7 @@ describe('Textos traducidos', () => {
       const i18n = TestBed.inject(I18nService);
       i18n.setLanguage('ca');
       expect(i18n.phrase('constructor')).toBe('constructor');
-      expect(i18n.phrase('Anchoas lata Ortiz')).toBe('Anchoas lata Ortiz');
+      expect(i18n.phrase('Producto recién añadido')).toBe('Producto recién añadido');
     });
 
     it('traduce los textos de un objeto sin tocar números, enlaces ni el original', () => {
@@ -119,6 +121,49 @@ describe('Textos traducidos', () => {
         tags: ['Cercar'],
       });
       expect(original.label).toBe('Productos');
+    });
+  });
+
+  describe('nombres de los productos', () => {
+    const digits = (text: string) => (text.match(/\d+/g) ?? []).sort();
+    const FREE_FROM = {
+      ca: { gluten: 'sense gluten', sugar: 'sense sucre' },
+      fr: { gluten: 'sans gluten', sugar: 'sans sucre' },
+    };
+
+    it.each(TRANSLATIONS)('traduce todo el catálogo (%s)', (lang) => {
+      const missing = storeProducts
+        .map((product) => product.name)
+        .filter((name) => !Object.hasOwn(PHRASES[lang], name));
+      expect(missing).toEqual([]);
+    });
+
+    it.each(TRANSLATIONS)('conserva pesos, calibres y «sin gluten / sin azúcar» (%s)', (lang) => {
+      for (const { name } of storeProducts) {
+        const translated = PHRASES[lang][name];
+        expect(digits(translated), name).toEqual(digits(name));
+        const claims = translated.toLowerCase();
+        expect(claims.includes(FREE_FROM[lang].gluten), name).toBe(/sin gluten/i.test(name));
+        expect(claims.includes(FREE_FROM[lang].sugar), name).toBe(/sin azúcar|s\/s/i.test(name));
+      }
+    });
+
+    it('se buscan y se ordenan por el nombre que ve el cliente', () => {
+      const i18n = TestBed.inject(I18nService);
+      const products = TestBed.inject(ProductsService);
+      const search = (text: string) =>
+        products.searchInList(text, storeProducts).map((product) => product.name);
+
+      i18n.setLanguage('es');
+      expect(search('moules')).toEqual([]);
+      i18n.setLanguage('fr');
+      expect(search('moules')).toContain('Mejillones Paco Lafuente 8/10');
+      expect(search('mejillones')).toContain('Mejillones Paco Lafuente 8/10');
+
+      const shown = products
+        .filterAndSort(storeProducts, { sortOrder: 'name-asc' })
+        .map((product) => i18n.phrase(product.name));
+      expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b, 'fr')));
     });
   });
 

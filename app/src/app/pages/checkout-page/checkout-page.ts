@@ -256,7 +256,7 @@ export class CheckoutPage implements OnInit {
               pa.toLowerCase().includes(ua.toLowerCase()) ||
               ua.toLowerCase().includes(pa.toLowerCase())
             ) {
-              conflicts.add(`${item.name} (${pa})`);
+              conflicts.add(`${this.i18n.phrase(item.name)} (${pa})`);
             }
           }
         }
